@@ -52,7 +52,7 @@ export const Controls: FC<Props> = ({
 	onToggleExpanded
 }) => {
 	return (
-		<div className={cn('flex items-center gap-3', flipperFont.className)}>
+		<div className={cn('flex items-center gap-3 mb-3', flipperFont.className)}>
 			<Button onClick={onPlay} disabled={isPlaying}>
 				PLAY
 			</Button>
@@ -86,15 +86,7 @@ export const Controls: FC<Props> = ({
 				className='flp-btn px-3 py-1 ml-auto'
 				icon={
 					<>
-						{!expanded && (
-							<Image
-								src='/assets/arrow-up.svg'
-								alt=''
-								width={16}
-								height={16}
-								className={'fill-amber-600 bg-amber-500 text-amber-900'}
-							/>
-						)}
+						{!expanded && <Image src='/assets/arrow-up.svg' alt='' width={16} height={16} />}
 						{expanded && <Image src='/assets/arrow-down.svg' alt='' width={16} height={16} />}
 					</>
 				}

@@ -156,22 +156,18 @@ export const Sequencer: FC<Props> = ({ data }) => {
 	};
 
 	return (
-		<div className='fixed left-0 right-0 bottom-0 w-full max-h-[50vh] overflow-hidden z-40 border-[#6E2700] border-3 border-b-0 p-4 rounded-tl-xl shadow-lg flex flex-col'>
-			<div className='flex items-center justify-between mb-3'>
-				<div className='flex items-center space-x-3'>
-					<Controls
-						isPlaying={isPlaying}
-						bpm={bpm}
-						steps={steps}
-						expanded={expanded}
-						onPlay={startSequencer}
-						onStop={stopSequencer}
-						onChangeBpm={setBpm}
-						onChangeSteps={setSteps}
-						onToggleExpanded={toggleExpanded}
-					/>
-				</div>
-			</div>
+		<>
+			<Controls
+				isPlaying={isPlaying}
+				bpm={bpm}
+				steps={steps}
+				expanded={expanded}
+				onPlay={startSequencer}
+				onStop={stopSequencer}
+				onChangeBpm={setBpm}
+				onChangeSteps={setSteps}
+				onToggleExpanded={toggleExpanded}
+			/>
 
 			<div
 				ref={timelineRef}
@@ -209,7 +205,7 @@ export const Sequencer: FC<Props> = ({ data }) => {
 														grid[r][c] &&
 														'bg-[#FF8200] hover:bg-[#FF8200]/80',
 													currentStep === c &&
-														'outline-2 outline-[rgba(0,255,209,0.9)]'
+														'border-r-[#FFF] border-l-[#FFF] border-l-2 border-r-2'
 												)}
 											/>
 										))}
@@ -220,6 +216,6 @@ export const Sequencer: FC<Props> = ({ data }) => {
 					</div>
 				</div>
 			</div>
-		</div>
+		</>
 	);
 };
