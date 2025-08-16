@@ -49,7 +49,7 @@ export const playNote = (note: string, duration: number = 0.5) => {
 	oscillator.connect(gainNode);
 	gainNode.connect(audioContext.destination);
 
-	oscillator.type = 'sine';
+	oscillator.type = 'square';
 	oscillator.frequency.setValueAtTime(getNoteFrequency(note), audioContext.currentTime);
 
 	gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);

@@ -14,11 +14,12 @@ interface Props {
 	bpm: number;
 	steps: number;
 	expanded: boolean;
-	onPlay: () => void;
+	onPlayPause: () => void;
 	onStop: () => void;
 	onChangeBpm: (bpm: number) => void;
 	onChangeSteps: (steps: number) => void;
 	onToggleExpanded: () => void;
+	onToggleFMF: () => void;
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -45,20 +46,17 @@ export const Controls: FC<Props> = ({
 	bpm,
 	steps,
 	expanded,
-	onPlay,
+	onPlayPause,
 	onStop,
 	onChangeBpm,
 	onChangeSteps,
-	onToggleExpanded
+	onToggleExpanded,
+	onToggleFMF
 }) => {
 	return (
 		<div className={cn('flex items-center gap-3 mb-3', flipperFont.className)}>
-			<Button onClick={onPlay} disabled={isPlaying}>
-				PLAY
-			</Button>
-			<Button onClick={onStop} disabled={!isPlaying}>
-				STOP
-			</Button>
+			<Button onClick={onPlayPause}>{isPlaying ? 'PAUSE' : 'PLAY'}</Button>
+			<Button onClick={onStop}>STOP</Button>
 			<label className='text-2xl text-[#FF8200] flex items-center gap-2'>
 				<span>BPM:</span>
 				<input
@@ -81,6 +79,9 @@ export const Controls: FC<Props> = ({
 					className='flp-input w-20'
 				/>
 			</label>
+			<Button onClick={onToggleFMF} className='px-3 py-1'>
+				.FMF
+			</Button>
 			<Button
 				onClick={onToggleExpanded}
 				className='flp-btn px-3 py-1 ml-auto'
