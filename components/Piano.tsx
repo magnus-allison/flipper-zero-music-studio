@@ -14,6 +14,11 @@ export const Piano: FC<PianoProps> = ({ currentNote }) => {
 	// Extract note name without octave for highlighting
 	const currentNoteName = currentNote?.replace(/\d+$/, '');
 
+	// Dimensions based on Tailwind defaults: w-6 = 24px, w-4 = 16px
+	const WHITE_W = 24;
+	const BLACK_W = 16;
+	const blackAfterWhiteIdx = [0, 1, 3, 4, 5];
+
 	return (
 		<div className='flex flex-col items-center p-2 bg-[#FE8A2B] border border-black'>
 			<div className='relative flex'>
@@ -30,32 +35,18 @@ export const Piano: FC<PianoProps> = ({ currentNote }) => {
 					></div>
 				))}
 
-				<div className='absolute top-0 left-0 h-12 flex'>
-					<BlackKey
-						offset='16px'
-						isActive={currentNoteName === blackNotes[0]}
-						onClick={() => playNote(`${blackNotes[0]}4`)}
-					/>
-					<BlackKey
-						offset='40px'
-						isActive={currentNoteName === blackNotes[1]}
-						onClick={() => playNote(`${blackNotes[1]}4`)}
-					/>
-					<BlackKey
-						offset='88px'
-						isActive={currentNoteName === blackNotes[2]}
-						onClick={() => playNote(`${blackNotes[2]}4`)}
-					/>
-					<BlackKey
-						offset='112px'
-						isActive={currentNoteName === blackNotes[3]}
-						onClick={() => playNote(`${blackNotes[3]}4`)}
-					/>
-					<BlackKey
-						offset='136px'
-						isActive={currentNoteName === blackNotes[4]}
-						onClick={() => playNote(`${blackNotes[4]}4`)}
-					/>
+				<div className='absolute top-0 left-0 h-12 w-full'>
+					{blackAfterWhiteIdx.map((whiteIdx, i) => {
+						const left = (whiteIdx + 1) * WHITE_W - BLACK_W / 2;
+						return (
+							<BlackKey
+								key={i}
+								offsetPx={left}
+								isActive={currentNoteName === blackNotes[i]}
+								onClick={() => playNote(`${blackNotes[i]}4`)}
+							/>
+						);
+					})}
 				</div>
 			</div>
 		</div>
@@ -63,18 +54,18 @@ export const Piano: FC<PianoProps> = ({ currentNote }) => {
 };
 
 interface BlackKeyProps {
-	offset: string;
+	offsetPx: number;
 	isActive?: boolean;
 	onClick: () => void;
 }
 
-const BlackKey: FC<BlackKeyProps> = ({ offset, isActive, onClick }) => (
+const BlackKey: FC<BlackKeyProps> = ({ offsetPx, isActive, onClick }) => (
 	<div
 		onClick={onClick}
-		style={{ left: offset }}
 		className={cn(
-			'absolute w-4 h-12 cursor-pointer transition-colors duration-100',
+			'absolute z-10 w-4 h-12 cursor-pointer transition-colors duration-100',
 			isActive ? 'bg-blue-800' : 'bg-black hover:bg-gray-800 active:bg-gray-700'
 		)}
+		style={{ left: `${offsetPx}px` }}
 	/>
 );

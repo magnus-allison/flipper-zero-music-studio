@@ -58,3 +58,15 @@ export const playNote = (note: string, duration: number = 0.5) => {
 	oscillator.start(audioContext.currentTime);
 	oscillator.stop(audioContext.currentTime + duration);
 };
+
+// Resume the audio context (useful to call on user interaction before playback)
+export const resumeAudio = async () => {
+	try {
+		if (audioContext.state === 'suspended') {
+			await audioContext.resume();
+		}
+	} catch (e) {
+		// noop
+		console.error('Failed to resume audio context', e);
+	}
+};
