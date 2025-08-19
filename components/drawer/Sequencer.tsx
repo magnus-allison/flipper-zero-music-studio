@@ -5,6 +5,9 @@ import { playNote, resumeAudio } from '../../utils/sound';
 import { Piano } from '../Piano';
 import { Controls } from './Controls';
 import { cn } from '@/utils/cn';
+import { NotePlayer } from './NotePlayer';
+import { GridPlayer } from './GridPlayer';
+import { ProgressBar } from './ProgressBar';
 
 interface Props {
 	data: FMFData;
@@ -14,6 +17,7 @@ export const Sequencer: FC<Props> = ({ data }) => {
 	const [isPlaying, setIsPlaying] = useState(false);
 	const [bpm, setBpm] = useState(data.bpm || 120);
 	const [currentStep, setCurrentStep] = useState(-1);
+	const [currentNoteIndex, setCurrentNoteIndex] = useState(-1); // For FMF playback progress
 	const intervalRef = useRef<number | null>(null);
 	const startingRef = useRef<boolean>(false);
 	const timelineRef = useRef<HTMLDivElement>(null);
@@ -375,112 +379,32 @@ export const Sequencer: FC<Props> = ({ data }) => {
 				</div>
 			)}
 
-			<div
-				ref={timelineRef}
-				className='relative bg-[#0C0400] rounded-md overflow-auto flex-1 min-h-0 w-full border-[#FF8200] border-3'
-				onTouchStart={handleTouchStart}
-				onTouchMove={handleTouchMove}
-				onTouchEnd={handleTouchEnd}
-				onWheel={handleWheel}
-				style={{ touchAction: 'none' }}
-			>
-				<div className='grid' style={{ gridTemplateColumns: `${pitchLabelWidth}px minmax(0,1fr)` }}>
-					{/* Step numbers header */}
-					<div
-						className='col-span-2 grid sticky top-0 z-10 bg-[#0C0400]'
-						style={{ gridTemplateColumns: `${pitchLabelWidth}px minmax(0,1fr)` }}
-					>
-						<div
-							className='text-white text-xs px-2 py-1 flex items-center uppercase bg-[#2C1200]/60'
-							style={{ height: `${Math.round(22 * zoom)}px` }}
-						></div>
-						<div
-							className='grid'
-							style={{ gridTemplateColumns: `repeat(${steps}, ${cellSize}px)` }}
-						>
-							{Array.from({ length: steps }).map((_, c) => (
-								<div
-									key={c}
-									onMouseDown={(e) => handleStepMouseDown(c, e)}
-									onMouseEnter={() => handleStepMouseEnter(c)}
-									onMouseUp={handleStepMouseUp}
-									className={cn(
-										'flex items-center justify-center cursor-pointer select-none border-[#2C1200] text-white/60',
-										isStepInLoop(c) && 'bg-yellow-400/80 text-black font-bold',
-										!isStepInLoop(c) && 'bg-[#2C1200]/60',
-										currentStep === c &&
-											'bg-[#FF8200] text-black font-bold border-white border-2 border-b-0'
-									)}
-									style={{
-										width: `${cellSize}px`,
-										height: `${Math.round(22 * zoom)}px`,
-										fontSize: `${Math.round(10 * zoom)}px`
-									}}
-								>
-									{c + 1}
-								</div>
-							))}
-						</div>
-					</div>
-
-					{/* Pitch labels */}
-					<div className='col-span-1 flex flex-col text-white'>
-						{pitches.map((p, r) => (
-							<div
-								key={p}
-								className='flex items-center px-2 border-b border-[rgba(255,255,255,0.08)]'
-								style={{
-									height: `${cellSize}px`,
-									fontSize: `${Math.round(12 * zoom)}px`
-								}}
-							>
-								{p}
-							</div>
-						))}
-					</div>
-
-					{/* Grid */}
-					<div className='col-span-1'>
-						<div className='relative'>
-							<div
-								className='grid'
-								style={{ gridTemplateRows: `repeat(${pitches.length}, ${cellSize}px)` }}
-							>
-								{pitches.map((p, r) => (
-									<div key={p} className='flex'>
-										{Array.from({ length: steps }).map((_, c) => (
-											<div
-												key={`${r}-${c}`}
-												onClick={() => toggleCell(r, c)}
-												className={cn(
-													'border border-[#2C1200] flex items-center justify-center cursor-pointer select-none',
-													// Base background color
-													isStepInLoop(c) && !grid[r]?.[c] && 'bg-yellow-400/20',
-													!isStepInLoop(c) && !grid[r]?.[c] && 'bg-[#0C0400]',
-													// Note active state
-													grid[r] &&
-														grid[r][c] &&
-														'bg-[#FF8200] hover:bg-[#FF8200]/80',
-													// Hover state (only when no note)
-													!grid[r]?.[c] && 'hover:bg-[rgba(255,255,255,0.08)]',
-													// Current step indicator
-													currentStep === c &&
-														'border-r-[#FFF] border-l-[#FFF] border-l-2 border-r-2'
-												)}
-												style={{
-													width: `${cellSize}px`,
-													height: `${cellSize}px`,
-													fontSize: `${Math.round(10 * zoom)}px`
-												}}
-											/>
-										))}
-									</div>
-								))}
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+			<ProgressBar data={data} currentNoteIndex={currentNoteIndex} />
+			<NotePlayer
+				grid={grid}
+				pitches={pitches}
+				cellSize={cellSize}
+				pitchLabelWidth={pitchLabelWidth}
+				steps={steps}
+				currentStep={currentStep}
+				timelineRef={timelineRef}
+				zoom={zoom}
+				toggleCell={toggleCell}
+				handleTouchStart={handleTouchStart}
+				handleTouchMove={handleTouchMove}
+				handleTouchEnd={handleTouchEnd}
+				handleWheel={handleWheel}
+				handleStepMouseDown={handleStepMouseDown}
+				handleStepMouseEnter={handleStepMouseEnter}
+				handleStepMouseUp={handleStepMouseUp}
+				isStepInLoop={isStepInLoop}
+			/>
+			<GridPlayer
+				data={data}
+				currentNoteIndex={currentStep}
+				setCurrentNoteIndex={setCurrentStepTo}
+				bpm={bpm}
+			/>
 		</>
 	);
 };
