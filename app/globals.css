@@ -15,4 +15,22 @@ body {
 	width: 100%;
 	background: #000;
 	color: var(--foreground);
+	/* Prevent default pinch zoom on mobile */
+	touch-action: pan-x pan-y;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	-khtml-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+
+/* Allow text selection where needed */
+input,
+textarea,
+[contenteditable] {
+	-webkit-user-select: text;
+	-moz-user-select: text;
+	-ms-user-select: text;
+	user-select: text;
 }

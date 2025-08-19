@@ -1,13 +1,13 @@
-import Flipper from '@/components/piano/Flipper';
 import Drawer from '@/components/drawer/Drawer';
+import { Suspense } from 'react';
 
-export default function Home() {
+export default async function Home() {
 	return (
 		<div className='w-full'>
-			<div className='flex flex-col'>
-				<Flipper />
-			</div>
-			<Drawer />
+			<div className='flex flex-col'>{/* <Flipper /> */}</div>
+			<Suspense>
+				<Drawer />
+			</Suspense>
 		</div>
 	);
 }
