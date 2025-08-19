@@ -1,6 +1,15 @@
 'use client';
 
-const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+// Initialize audio context only on client side
+let audioContext: AudioContext | null = null;
+
+const getAudioContext = () => {
+	if (typeof window === 'undefined') return null;
+	if (!audioContext) {
+		audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+	}
+	return audioContext;
+};
 
 // Base frequencies for octave 4
 const baseNoteFrequencies: { [key: string]: number } = {
@@ -43,30 +52,103 @@ const getNoteFrequency = (note: string): number => {
 export const playNote = (note: string, duration: number = 0.5) => {
 	if (!note || note === 'P') return; // Skip rests
 
-	const oscillator = audioContext.createOscillator();
-	const gainNode = audioContext.createGain();
+	const context = getAudioContext();
+	if (!context || context.state !== 'running') {
+		console.warn('AudioContext not ready for playback');
+		return;
+	}
 
-	oscillator.connect(gainNode);
-	gainNode.connect(audioContext.destination);
+	try {
+		const oscillator = context.createOscillator();
+		const gainNode = context.createGain();
 
-	oscillator.type = 'square';
-	oscillator.frequency.setValueAtTime(getNoteFrequency(note), audioContext.currentTime);
+		oscillator.connect(gainNode);
+		gainNode.connect(context.destination);
 
-	gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
-	gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+		oscillator.type = 'square';
+		oscillator.frequency.setValueAtTime(getNoteFrequency(note), context.currentTime);
 
-	oscillator.start(audioContext.currentTime);
-	oscillator.stop(audioContext.currentTime + duration);
+		gainNode.gain.setValueAtTime(0.5, context.currentTime);
+		gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
+
+		oscillator.start(context.currentTime);
+		oscillator.stop(context.currentTime + duration);
+	} catch (error) {
+		console.error('Error playing note:', error);
+	}
 };
 
-// Resume the audio context (useful to call on user interaction before playback)
-export const resumeAudio = async () => {
+// Initialize and warm up the audio context on first user interaction
+export const initializeAudio = async (): Promise<boolean> => {
 	try {
-		if (audioContext.state === 'suspended') {
-			await audioContext.resume();
+		const context = getAudioContext();
+		if (!context) return false;
+
+		// Resume if suspended
+		if (context.state === 'suspended') {
+			await context.resume();
 		}
+
+		// Warm up the audio pipeline with a silent note
+		if (context.state === 'running') {
+			const oscillator = context.createOscillator();
+			const gainNode = context.createGain();
+
+			oscillator.connect(gainNode);
+			gainNode.connect(context.destination);
+
+			// Silent note to initialize audio pipeline
+			gainNode.gain.setValueAtTime(0, context.currentTime);
+			oscillator.frequency.setValueAtTime(440, context.currentTime);
+
+			oscillator.start(context.currentTime);
+			oscillator.stop(context.currentTime + 0.01);
+
+			// Small delay to ensure pipeline is ready
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+
+		return context.state === 'running';
+	} catch (error) {
+		console.error('Failed to initialize audio:', error);
+		return false;
+	}
+};
+
+// Resume the audio context and ensure it's ready for playback
+export const resumeAudio = async (): Promise<boolean> => {
+	try {
+		const context = getAudioContext();
+		if (!context) return false; // No audio context available (SSR)
+
+		if (context.state === 'suspended') {
+			await context.resume();
+		}
+
+		// Wait for the context to be fully running and add a small buffer
+		// to ensure audio pipeline is ready
+		if (context.state === 'running') {
+			// Create a silent note to "warm up" the audio pipeline
+			const oscillator = context.createOscillator();
+			const gainNode = context.createGain();
+
+			oscillator.connect(gainNode);
+			gainNode.connect(context.destination);
+
+			// Silent note
+			gainNode.gain.setValueAtTime(0, context.currentTime);
+			oscillator.frequency.setValueAtTime(440, context.currentTime);
+
+			oscillator.start(context.currentTime);
+			oscillator.stop(context.currentTime + 0.01);
+
+			// Small delay to let the audio pipeline initialize
+			await new Promise((resolve) => setTimeout(resolve, 100));
+		}
+
+		return context.state === 'running';
 	} catch (e) {
-		// noop
 		console.error('Failed to resume audio context', e);
+		return false;
 	}
 };

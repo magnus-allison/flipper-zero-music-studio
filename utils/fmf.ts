@@ -50,14 +50,35 @@ export const parseFMF = (content: string): FMFData => {
 };
 
 const parseNotes = (notesStr: string, defaultDuration: number, defaultOctave: number): FMFNote[] => {
-	return notesStr.split(',').map((noteStr) => parseNote(noteStr.trim(), defaultDuration, defaultOctave));
+	// Auto-detect delimiter: if there are commas, use comma delimiter, otherwise use space delimiter
+	let noteTokens: string[];
+
+	if (notesStr.includes(',')) {
+		// Comma-delimited format (e.g., "4C4, 4C4., 8F5.....")
+		noteTokens = notesStr
+			.split(',')
+			.map((note) => note.trim())
+			.filter((note) => note.length > 0);
+	} else {
+		// Space-delimited format (e.g., "16F5..... 59P. 32F5......")
+		noteTokens = notesStr.split(/\s+/).filter((note) => note.trim().length > 0);
+	}
+
+	return noteTokens.map((noteStr) => parseNote(noteStr.trim(), defaultDuration, defaultOctave));
 };
 
 const parseNote = (noteStr: string, defaultDuration: number, defaultOctave: number): FMFNote => {
-	const regex = /^(\d+)?([A-GP])(#)?(\d+)?(\.*)?$/;
-	const match = noteStr.match(regex);
+	// Clean the note string to remove any trailing whitespace
+	const cleanNoteStr = noteStr.trim();
 
-	if (!match) throw new Error(`Invalid note format: ${noteStr}`);
+	// Updated regex to be more precise about dots
+	const regex = /^(\d+)?([A-GP])(#)?(\d+)?(\.*)$/;
+	const match = cleanNoteStr.match(regex);
+
+	if (!match) {
+		console.error(`Invalid note format: "${noteStr}" (cleaned: "${cleanNoteStr}")`);
+		throw new Error(`Invalid note format: ${noteStr}`);
+	}
 
 	const [, duration, note, sharp, octave, dots] = match;
 
@@ -78,9 +99,10 @@ export const calculateNoteDuration = (note: FMFNote, bpm: number): number => {
 	// Calculate base duration for this note
 	let duration = wholeNoteDuration / note.duration;
 
-	// Apply dots
-	for (let i = 0; i < note.dots; i++) {
-		duration *= 1.5;
+	// Apply dots: each dot makes the note 150% (1.5x) of its length
+	// Formula: original_duration * (1.5^dots)
+	if (note.dots > 0) {
+		duration *= Math.pow(1.5, note.dots);
 	}
 
 	return duration;

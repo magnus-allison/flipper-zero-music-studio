@@ -1,6 +1,6 @@
 'use client';
-import { type FC } from 'react';
-import { playNote } from '../utils/sound';
+import { type FC, useRef } from 'react';
+import { playNote, initializeAudio } from '../utils/sound';
 import { cn } from '@/utils/cn';
 
 const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -11,6 +11,8 @@ interface PianoProps {
 }
 
 export const Piano: FC<PianoProps> = ({ currentNote }) => {
+	const audioInitialized = useRef(false);
+
 	// Extract note name without octave for highlighting
 	const currentNoteName = currentNote?.replace(/\d+$/, '');
 
@@ -18,6 +20,15 @@ export const Piano: FC<PianoProps> = ({ currentNote }) => {
 	const WHITE_W = 24;
 	const BLACK_W = 16;
 	const blackAfterWhiteIdx = [0, 1, 3, 4, 5];
+
+	const handleNoteClick = async (note: string) => {
+		// Initialize audio on first interaction
+		if (!audioInitialized.current) {
+			await initializeAudio();
+			audioInitialized.current = true;
+		}
+		playNote(note);
+	};
 
 	return (
 		<div className='flex flex-col items-center p-2 bg-[#FE8A2B] border border-black'>
@@ -31,7 +42,7 @@ export const Piano: FC<PianoProps> = ({ currentNote }) => {
 								? 'bg-blue-200'
 								: 'bg-transparent hover:bg-gray-100 active:bg-gray-200'
 						)}
-						onClick={() => playNote(`${note}4`)}
+						onClick={() => handleNoteClick(`${note}4`)}
 					></div>
 				))}
 
@@ -43,7 +54,7 @@ export const Piano: FC<PianoProps> = ({ currentNote }) => {
 								key={i}
 								offsetPx={left}
 								isActive={currentNoteName === blackNotes[i]}
-								onClick={() => playNote(`${blackNotes[i]}4`)}
+								onClick={() => handleNoteClick(`${blackNotes[i]}4`)}
 							/>
 						);
 					})}
