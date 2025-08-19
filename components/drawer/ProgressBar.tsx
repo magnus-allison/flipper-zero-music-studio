@@ -12,7 +12,7 @@ export const ProgressBar: FC<Props> = ({ data, currentNoteIndex }) => {
 			<div className='mb-3 p-2 bg-[#2C1200] border border-[#FF8200]/50 rounded-md text-[#FF8200] flex items-center gap-4'>
 				<div className='text-sm'>
 					Note {currentNoteIndex + 1} of {data.notes.length}
-					{currentNoteIndex < data.notes.length && (
+					{currentNoteIndex >= 0 && currentNoteIndex < data.notes.length && (
 						<span className='ml-2 font-mono text-yellow-400'>
 							{data.notes[currentNoteIndex].duration}
 							{data.notes[currentNoteIndex].note}
