@@ -2,6 +2,8 @@
 
 // Initialize audio context only on client side
 let audioContext: AudioContext | null = null;
+let masterGain: GainNode | null = null;
+let analyserNode: AnalyserNode | null = null;
 
 const getAudioContext = () => {
 	if (typeof window === 'undefined') return null;
@@ -9,6 +11,41 @@ const getAudioContext = () => {
 		audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
 	}
 	return audioContext;
+};
+
+// Ensure a shared master gain and analyser in the audio graph
+const ensureGraph = () => {
+	const ctx = getAudioContext();
+	if (!ctx) return null;
+	if (!masterGain) {
+		masterGain = ctx.createGain();
+		masterGain.gain.setValueAtTime(1.0, ctx.currentTime);
+	}
+	if (!analyserNode) {
+		analyserNode = ctx.createAnalyser();
+		analyserNode.fftSize = 2048;
+		analyserNode.smoothingTimeConstant = 0.85;
+	}
+	// Chain: masterGain -> analyser -> destination
+	try {
+		masterGain.disconnect();
+	} catch {}
+	masterGain.connect(analyserNode);
+	try {
+		analyserNode.disconnect();
+	} catch {}
+	analyserNode.connect(ctx.destination);
+	return { ctx, masterGain, analyserNode };
+};
+
+export const getAnalyser = () => {
+	const graph = ensureGraph();
+	return graph?.analyserNode ?? null;
+};
+
+export const getMasterGain = () => {
+	const graph = ensureGraph();
+	return graph?.masterGain ?? null;
 };
 
 // Base frequencies for octave 4
@@ -61,9 +98,15 @@ export const playNote = (note: string, duration: number = 0.5) => {
 	try {
 		const oscillator = context.createOscillator();
 		const gainNode = context.createGain();
+		const master = getMasterGain();
 
 		oscillator.connect(gainNode);
-		gainNode.connect(context.destination);
+		if (master) {
+			gainNode.connect(master);
+		} else {
+			// Fallback directly to destination if graph isn't ready
+			gainNode.connect(context.destination);
+		}
 
 		oscillator.type = 'square';
 		oscillator.frequency.setValueAtTime(getNoteFrequency(note), context.currentTime);
@@ -95,7 +138,10 @@ export const initializeAudio = async (): Promise<boolean> => {
 			const gainNode = context.createGain();
 
 			oscillator.connect(gainNode);
-			gainNode.connect(context.destination);
+			// Route through graph if available to keep analyzer warm
+			const master = getMasterGain();
+			if (master) gainNode.connect(master);
+			else gainNode.connect(context.destination);
 
 			// Silent note to initialize audio pipeline
 			gainNode.gain.setValueAtTime(0, context.currentTime);
@@ -133,7 +179,9 @@ export const resumeAudio = async (): Promise<boolean> => {
 			const gainNode = context.createGain();
 
 			oscillator.connect(gainNode);
-			gainNode.connect(context.destination);
+			const master = getMasterGain();
+			if (master) gainNode.connect(master);
+			else gainNode.connect(context.destination);
 
 			// Silent note
 			gainNode.gain.setValueAtTime(0, context.currentTime);
