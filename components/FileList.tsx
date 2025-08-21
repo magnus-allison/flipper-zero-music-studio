@@ -1,10 +1,22 @@
-import { type FC } from 'react';
+'use client';
 import { Card } from '@/components/ui/Card';
+import { FC } from 'react';
+import { Button } from './ui/Button';
 
-interface Props {}
+interface Props {
+	files: string[];
+}
 
-const FileList: FC<Props> = () => {
-	return <Card>...</Card>;
+export const FileList: FC<Props> = ({ files }) => {
+	return (
+		<Card>
+			<ul className='flex flex-col gap-2'>
+				{files.map((name) => (
+					<li key={name}>
+						<Button className='lowercase py-0'>{name}</Button>
+					</li>
+				))}
+			</ul>
+		</Card>
+	);
 };
-
-export default FileList;

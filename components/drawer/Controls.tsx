@@ -2,6 +2,7 @@ import { type FC, type ButtonHTMLAttributes } from 'react';
 import Image from 'next/image';
 import localFont from 'next/font/local';
 import { cn } from '@/utils/cn';
+import { Button } from '../ui/Button';
 
 const flipperFont = localFont({
 	src: '../../public/fonts/haxrcorp-4089.otf',
@@ -27,25 +28,6 @@ interface Props {
 	onZoomOut: () => void;
 	onClearLoop: () => void;
 }
-
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-	children: React.ReactNode;
-	icon?: React.ReactNode;
-}
-
-const Button: FC<ButtonProps> = ({ children, icon, className, ...props }) => (
-	<button
-		{...props}
-		className={cn(
-			'border-2 text-[#FF8200] text-3xl border-[#FF8200] bg-[#4F1900] px-3 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-2',
-			'disabled:opacity-40 disabled:cursor-not-allowed uppercase',
-			className
-		)}
-	>
-		{icon && <span className='inline-flex items-center bg-pink-500'>{icon}</span>}
-		{children}
-	</button>
-);
 
 export const Controls: FC<Props> = ({
 	isPlaying,

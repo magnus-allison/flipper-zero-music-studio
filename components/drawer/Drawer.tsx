@@ -5,8 +5,8 @@ import { use } from 'react';
 import { Visualiser } from './Visualiser';
 import { Card } from '../ui/Card';
 
-const Drawer = () => {
-	const fmfData = use<FMFData>(loadFMF());
+const Drawer = ({ fileName }: { fileName?: string }) => {
+	const fmfData = use<FMFData>(loadFMF(fileName));
 
 	return (
 		<>

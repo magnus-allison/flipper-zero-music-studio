@@ -1,10 +1,14 @@
 'use server';
 
 import fs from 'fs/promises';
+import path from 'path';
 import { parseFMF } from '@/utils/fmf';
 
-export async function loadFMF() {
-	const filePath = process.cwd() + '/demo/Amazing_Grace.fmf';
+// Load an FMF file from the /demo folder. If no fileName provided, use a sensible default.
+export async function loadFMF(fileName?: string) {
+	const baseDir = path.join(process.cwd(), 'demo');
+	const safeName = fileName ? path.basename(fileName) : 'Amazing_Grace.fmf';
+	const filePath = path.join(baseDir, safeName);
 	const file = await fs.readFile(filePath, 'utf8');
 	const fmfData = parseFMF(file);
 	return fmfData;
