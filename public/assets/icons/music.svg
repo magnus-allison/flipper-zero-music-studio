@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -0.5 10 10" shape-rendering="crispEdges">
+<path stroke="currentColor" d="M5 0h1M7 1h2M4 5h1M0 6h1" />
+<path stroke="currentColor" d="M6 0h1M3 5h1M1 6h1M4 6h1M2 7h1M5 7h1" />
+<path stroke="currentColor" d="M7 0h1M1 5h1M2 6h1M1 7h1" />
+<path stroke="currentColor" d="M5 1h1M2 5h1M5 5h1" />
+<path stroke="currentColor" d="M6 1h1M5 2h1M5 4h1M3 8h1" />
+<path stroke="currentColor" d="M5 3h1M4 8h1" />
+<path stroke="currentColor" d="M3 6h1M0 7h1M4 7h1M1 8h2" />
+<path stroke="currentColor" d="M5 6h1M3 7h1" />
+</svg>

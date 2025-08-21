@@ -52,7 +52,7 @@ export const GridPlayer: FC<Props> = ({ data, currentNoteIndex, setCurrentNoteIn
 						</div>
 						{!note.isRest && (
 							<div className='text-xs opacity-60 mt-1'>
-								{Math.round(calculateNoteDuration(note, bpm))}ms
+								{Math.round(calculateNoteDuration(note, bpm) * 1000)}ms
 							</div>
 						)}
 					</div>

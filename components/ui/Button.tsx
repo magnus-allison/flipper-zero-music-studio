@@ -22,7 +22,14 @@ export const Button: FC<Props> = ({ children, icon, className, ...props }) => (
 			className
 		)}
 	>
-		{icon && <span className='inline-flex items-center bg-pink-500'>{icon}</span>}
+		{icon && (
+			<span
+				className='inline-flex items-center
+  invert sepia saturate-[1000%] hue-rotate-[15deg] brightness-[95%] contrast-[90%]'
+			>
+				{icon}
+			</span>
+		)}
 		{children}
 	</button>
 );

@@ -1,12 +1,13 @@
-import Drawer from '@/components/drawer/Drawer';
+import { Drawer } from '@/components/drawer/Drawer';
 import { FileList } from '@/components/FileList';
-import { Suspense } from 'react';
-import { headers } from 'next/headers';
-import { listFiles } from './actions/getFiles';
 import { Flipper } from '@/components/piano/Flipper';
+import { Suspense } from 'react';
+import { listFiles } from './actions/getFiles';
+import { loadFMF } from './actions/loadFMF';
 
 export default async function Home() {
 	const files = await listFiles();
+	const fmfData = await loadFMF('Blinding_Lights.fmf');
 
 	return (
 		<div className='w-full'>
@@ -17,7 +18,7 @@ export default async function Home() {
 				</div>
 			</div>
 			<Suspense>
-				<Drawer fileName='Blinding_Lights.fmf' />
+				<Drawer fmfData={fmfData} />
 			</Suspense>
 		</div>
 	);

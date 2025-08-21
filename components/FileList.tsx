@@ -2,6 +2,7 @@
 import { Card } from '@/components/ui/Card';
 import { FC } from 'react';
 import { Button } from './ui/Button';
+import Image from 'next/image';
 
 interface Props {
 	files: string[];
@@ -13,7 +14,20 @@ export const FileList: FC<Props> = ({ files }) => {
 			<ul className='flex flex-col gap-2'>
 				{files.map((name) => (
 					<li key={name}>
-						<Button className='lowercase py-0'>{name}</Button>
+						<Button
+							className='lowercase py-0'
+							icon={
+								<Image
+									src='/assets/icons/music.svg'
+									alt='Music Icon'
+									width={16}
+									height={16}
+									className='text-pink-950'
+								/>
+							}
+						>
+							{name}
+						</Button>
 					</li>
 				))}
 			</ul>

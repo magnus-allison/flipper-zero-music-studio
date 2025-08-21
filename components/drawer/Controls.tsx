@@ -55,14 +55,17 @@ export const Controls: FC<Props> = ({
 				onClick={onPlayPause}
 				icon={
 					<>
-						{!isPlaying && <Image src='/assets/play.svg' alt='' width={16} height={16} />}
-						{isPlaying && <Image src='/assets/pause.svg' alt='' width={16} height={16} />}
+						{isPlaying && <Image src='/assets/icons/play.svg' alt='' width={16} height={16} />}
+						{!isPlaying && <Image src='/assets/icons/pause.svg' alt='' width={16} height={16} />}
 					</>
 				}
 			>
 				{isPlaying ? 'PAUSE' : 'PLAY'}
 			</Button>
-			<Button onClick={onStop} icon={<Image src='/assets/stop.svg' alt='' width={16} height={16} />}>
+			<Button
+				onClick={onStop}
+				icon={<Image src='/assets/icons/stop.svg' alt='' width={16} height={16} />}
+			>
 				STOP
 			</Button>
 
