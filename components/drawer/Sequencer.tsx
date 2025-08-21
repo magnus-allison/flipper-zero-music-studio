@@ -10,13 +10,15 @@ import { useLoopSelection } from './hooks/useLoopSelection';
 import { useZoom } from './hooks/useZoom';
 import { useGridPlayback } from './hooks/useGridPlayback';
 import { useFMFPlayback } from './hooks/useFMFPlayback';
+import { useFMFState } from '@/state/fmf';
 
 interface Props {
-	data: FMFData;
+	drawerHeightPx?: number;
 }
 
-export const Sequencer: FC<Props> = ({ data }) => {
-	const [bpm, setBpm] = useState(data.bpm || 120);
+export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
+	const { data } = useFMFState();
+	const [bpm, setBpm] = useState(data?.bpm || 120);
 	const [expanded, setExpanded] = useState(true);
 	const [showFMF, setShowFMF] = useState(false);
 	// Placeholder ref kept for API compatibility; not used directly here
@@ -26,14 +28,13 @@ export const Sequencer: FC<Props> = ({ data }) => {
 	const {
 		loopStart,
 		loopEnd,
-		isDraggingLoop,
 		handleStepMouseDown,
 		handleStepMouseEnter,
 		handleStepMouseUp,
 		clearLoop,
 		isStepInLoop
 	} = useLoopSelection();
-	const { zoom, setZoom, zoomIn, zoomOut, handleTouchStart, handleTouchMove, handleTouchEnd, handleWheel } =
+	const { zoom, zoomIn, zoomOut, handleTouchStart, handleTouchMove, handleTouchEnd, handleWheel } =
 		useZoom(1);
 	const { isPlaying, currentStep, setCurrentStep, start, pause, stop } = useGridPlayback(
 		pitches,
@@ -59,14 +60,22 @@ export const Sequencer: FC<Props> = ({ data }) => {
 
 	// None - handled in hooks
 
-	// Push page content up by adding bottom padding equal to timeline height when expanded
+	// Push page content up by adding bottom padding equal to drawer height when expanded
 	useEffect(() => {
 		const previous = document.body.style.paddingBottom;
-		document.body.style.paddingBottom = expanded ? '50vh' : '3.5rem';
+		if (expanded) {
+			if (drawerHeightPx && drawerHeightPx > 0) {
+				document.body.style.paddingBottom = `${drawerHeightPx}px`;
+			} else {
+				document.body.style.paddingBottom = '50vh';
+			}
+		} else {
+			document.body.style.paddingBottom = '3.5rem';
+		}
 		return () => {
 			document.body.style.paddingBottom = previous;
 		};
-	}, [expanded]);
+	}, [expanded, drawerHeightPx]);
 
 	// Prevent default zoom gestures globally when sequencer is active
 	useEffect(() => {
@@ -93,11 +102,11 @@ export const Sequencer: FC<Props> = ({ data }) => {
 		};
 	}, []);
 
-	useEffect(() => {
-		return () => {
-			// resumeAudio can be used elsewhere but nothing to cleanup here
-		};
-	}, []);
+	if (!data) {
+		return (
+			<div className='flex items-center justify-center h-full text-gray-500'>Loading FMF data...</div>
+		);
+	}
 
 	return (
 		<>
@@ -147,12 +156,7 @@ export const Sequencer: FC<Props> = ({ data }) => {
 				handleStepMouseUp={handleStepMouseUp}
 				isStepInLoop={isStepInLoop}
 			/>
-			<GridPlayer
-				data={data}
-				currentNoteIndex={currentStep}
-				setCurrentNoteIndex={setCurrentStep}
-				bpm={bpm}
-			/>
+			<GridPlayer currentNoteIndex={currentStep} setCurrentNoteIndex={setCurrentStep} />
 		</>
 	);
 };

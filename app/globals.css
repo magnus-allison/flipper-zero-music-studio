@@ -1,14 +1,7 @@
 @import 'tailwindcss';
 
-:root {
-	/* Flipper brand palette */
-	--flp-black: #141414; /* dark UI base */
-	--flp-dark: #0f0f0f; /* screen bg */
-	--flp-gray: #2a2a2a; /* grid lines */
-	--flp-green: #00ffd1;
-	--flp-green-dim: #0aaea0;
-
-	--foreground: #111111;
+@theme {
+	--color-flipper-orange: #ff8200;
 }
 
 body {

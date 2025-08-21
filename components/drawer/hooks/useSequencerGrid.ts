@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FMFData } from '@/utils/fmf';
 
-export const useSequencerGrid = (data: FMFData) => {
+export const useSequencerGrid = (data: FMFData | null) => {
+	if (!data || !data.notes) {
+		return {
+			pitches: [],
+			steps: 0,
+			setSteps: () => {},
+			grid: [],
+			setGrid: () => {},
+			gridRef: { current: [] },
+			toggleCell: () => {}
+		};
+	}
+
 	// Sequencer grid: pitches from C5 down to C3
 	const pitches = useMemo(() => {
 		const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -12,11 +24,10 @@ export const useSequencerGrid = (data: FMFData) => {
 		return result;
 	}, []);
 
-	const defaultSteps = Math.max(16, data.notes.length);
-	const [steps, setSteps] = useState<number>(defaultSteps);
+	const [steps, setSteps] = useState<number>(16);
 
 	const [grid, setGrid] = useState<boolean[][]>(() =>
-		Array.from({ length: pitches.length }, () => Array.from({ length: defaultSteps }, () => false))
+		Array.from({ length: pitches.length }, () => Array.from({ length: 16 }, () => false))
 	);
 
 	// Keep a ref to the current grid for timer callbacks
@@ -25,26 +36,37 @@ export const useSequencerGrid = (data: FMFData) => {
 		gridRef.current = grid;
 	}, [grid]);
 
-	// Populate initial grid from FMF notes
+	// Initialize steps when data first arrives
+	const initializedRef = useRef(false);
 	useEffect(() => {
-		const newGrid = Array.from({ length: pitches.length }, () =>
-			Array.from({ length: defaultSteps }, () => false)
-		);
-		let stepIndex = 0;
-		for (const n of data.notes) {
-			if (!n.isRest) {
-				const name = `${n.note}${n.isSharp ? '#' : ''}${n.octave}`;
-				const row = pitches.indexOf(name);
-				if (row >= 0 && stepIndex < defaultSteps) {
-					newGrid[row][stepIndex] = true;
+		if (!initializedRef.current && data) {
+			const suggested = Math.max(16, data.notes.length);
+			setSteps(suggested);
+			initializedRef.current = true;
+		}
+	}, [data]);
+
+	// Populate grid from FMF notes when data changes
+	useEffect(() => {
+		const cols = steps;
+		const newGrid = Array.from({ length: pitches.length }, () => Array.from({ length: cols }, () => false));
+		if (data && data.notes && data.notes.length > 0) {
+			let stepIndex = 0;
+			for (const n of data.notes) {
+				if (!n.isRest) {
+					const name = `${n.note}${n.isSharp ? '#' : ''}${n.octave}`;
+					const row = pitches.indexOf(name);
+					if (row >= 0 && stepIndex < cols) {
+						newGrid[row][stepIndex] = true;
+					}
 				}
+				stepIndex = (stepIndex + 1) % cols;
 			}
-			stepIndex = (stepIndex + 1) % defaultSteps;
 		}
 		setGrid(newGrid);
 		gridRef.current = newGrid;
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [data.notes]);
+	}, [data, steps, pitches]);
 
 	// Adjust grid width when steps changes
 	useEffect(() => {

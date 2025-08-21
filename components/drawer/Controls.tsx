@@ -55,8 +55,8 @@ export const Controls: FC<Props> = ({
 				onClick={onPlayPause}
 				icon={
 					<>
-						{isPlaying && <Image src='/assets/icons/play.svg' alt='' width={16} height={16} />}
-						{!isPlaying && <Image src='/assets/icons/pause.svg' alt='' width={16} height={16} />}
+						{!isPlaying && <Image src='/assets/icons/play.svg' alt='' width={16} height={16} />}
+						{isPlaying && <Image src='/assets/icons/pause.svg' alt='' width={16} height={16} />}
 					</>
 				}
 			>
@@ -80,8 +80,10 @@ export const Controls: FC<Props> = ({
 				</div>
 			)}
 
-			{!hasLoop && <span className='text-sm text-[#FF8200]/60'>Shift+drag steps to create loop</span>}
-			<label className='text-2xl text-[#FF8200] flex items-center gap-2'>
+			{!hasLoop && (
+				<span className='text-sm text-flipper-orange/60'>Shift+drag steps to create loop</span>
+			)}
+			<label className='text-2xl text-flipper-orange flex items-center gap-2'>
 				<span>BPM:</span>
 				<input
 					type='number'
@@ -92,7 +94,7 @@ export const Controls: FC<Props> = ({
 					className='flp-input w-20'
 				/>
 			</label>
-			<label className='text-2xl text-[#FF8200] flex items-center gap-2'>
+			<label className='text-2xl text-flipper-orange flex items-center gap-2'>
 				<span>Steps:</span>
 				<input
 					type='number'
@@ -104,11 +106,11 @@ export const Controls: FC<Props> = ({
 				/>
 			</label>
 			<div className='flex items-center gap-1'>
-				<span className='text-2xl text-[#FF8200]'>Zoom:</span>
+				<span className='text-2xl text-flipper-orange'>Zoom:</span>
 				<Button onClick={onZoomOut} className='px-2 py-1 text-xl'>
 					-
 				</Button>
-				<span className='text-lg text-[#FF8200] min-w-[3rem] text-center'>
+				<span className='text-lg text-flipper-orange min-w-[3rem] text-center'>
 					{Math.round(zoom * 100)}%
 				</span>
 				<Button onClick={onZoomIn} className='px-2 py-1 text-xl'>

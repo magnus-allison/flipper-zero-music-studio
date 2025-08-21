@@ -4,10 +4,10 @@ import { Flipper } from '@/components/piano/Flipper';
 import { Suspense } from 'react';
 import { listFiles } from './actions/getFiles';
 import { loadFMF } from './actions/loadFMF';
+import { useFMFState } from '@/state/fmf';
 
 export default async function Home() {
 	const files = await listFiles();
-	const fmfData = await loadFMF('Blinding_Lights.fmf');
 
 	return (
 		<div className='w-full'>
@@ -18,7 +18,7 @@ export default async function Home() {
 				</div>
 			</div>
 			<Suspense>
-				<Drawer fmfData={fmfData} />
+				<Drawer />
 			</Suspense>
 		</div>
 	);
