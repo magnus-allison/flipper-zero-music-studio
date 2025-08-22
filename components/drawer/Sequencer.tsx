@@ -1,6 +1,6 @@
 'use client';
 import { type FC, useState, useEffect } from 'react';
-import { FMFData, FMFNote } from '../../utils/fmf';
+import { FMFData } from '../../utils/fmf';
 import { Controls } from './Controls';
 import { NotePlayer } from './NotePlayer';
 import { GridPlayer } from './GridPlayer';
@@ -46,84 +46,84 @@ export const Sequencer: FC = () => {
 
 	// None - handled in hooks
 
-	// Derive FMF notes from the current grid so store stays in sync with sequencer edits
-	useEffect(() => {
-		if (!data || !gridReady) return;
-		// Build notes: one column -> one note/rest (first active row wins)
-		const buildNotes = () => {
-			const notes = [] as FMFNote[];
-			for (let c = 0; c < steps; c++) {
-				let chosen: string | null = null;
-				for (let r = 0; r < pitches.length; r++) {
-					if (gridRef.current[r] && gridRef.current[r][c]) {
-						chosen = pitches[r];
-						break;
-					}
-				}
-				const prev = data.notes[c];
-				if (chosen) {
-					// chosen like "C#4" or "A4"
-					const m = chosen.match(/^([A-G])(#)?(\d+)$/);
-					if (m) {
-						const [, letter, sharp, oct] = m;
-						notes.push({
-							duration: prev?.duration ?? data.duration,
-							note: letter,
-							isSharp: !!sharp,
-							octave: parseInt(oct, 10),
-							dots: prev?.dots ?? 0,
-							isRest: false
-						});
-					} else {
-						// Fallback to rest if parsing fails
-						notes.push({
-							duration: prev?.duration ?? data.duration,
-							note: 'P',
-							isSharp: false,
-							octave: data.octave,
-							dots: prev?.dots ?? 0,
-							isRest: true
-						});
-					}
-				} else {
-					// No cell active in this column: keep previous parsed note if present; otherwise rest
-					if (prev) {
-						notes.push({ ...prev });
-					} else {
-						notes.push({
-							duration: data.duration,
-							note: 'P',
-							isSharp: false,
-							octave: data.octave,
-							dots: 0,
-							isRest: true
-						});
-					}
-				}
-			}
-			return notes;
-		};
+	// DISABLE grid-to-FMF derivation to prevent overwriting parsed notes
+	// useEffect(() => {
+	// 	if (!data || !gridReady) return;
+	// 	// Build notes: one column -> one note/rest (first active row wins)
+	// 	const buildNotes = () => {
+	// 		const notes = [] as FMFNote[];
+	// 		for (let c = 0; c < steps; c++) {
+	// 			let chosen: string | null = null;
+	// 			for (let r = 0; r < pitches.length; r++) {
+	// 				if (gridRef.current[r] && gridRef.current[r][c]) {
+	// 					chosen = pitches[r];
+	// 					break;
+	// 				}
+	// 			}
+	// 			const prev = data.notes[c];
+	// 			if (chosen) {
+	// 				// chosen like "C#4" or "A4"
+	// 				const m = chosen.match(/^([A-G])(#)?(\d+)$/);
+	// 				if (m) {
+	// 					const [, letter, sharp, oct] = m;
+	// 					notes.push({
+	// 						duration: prev?.duration ?? data.duration,
+	// 						note: letter,
+	// 						isSharp: !!sharp,
+	// 						octave: parseInt(oct, 10),
+	// 						dots: prev?.dots ?? 0,
+	// 						isRest: false
+	// 					});
+	// 				} else {
+	// 					// Fallback to rest if parsing fails
+	// 					notes.push({
+	// 						duration: prev?.duration ?? data.duration,
+	// 						note: 'P',
+	// 						isSharp: false,
+	// 						octave: data.octave,
+	// 						dots: prev?.dots ?? 0,
+	// 						isRest: true
+	// 					});
+	// 				}
+	// 			} else {
+	// 				// No cell active in this column: keep previous parsed note if present; otherwise rest
+	// 				if (prev) {
+	// 					notes.push({ ...prev });
+	// 				} else {
+	// 					notes.push({
+	// 						duration: data.duration,
+	// 						note: 'P',
+	// 						isSharp: false,
+	// 						octave: data.octave,
+	// 						dots: 0,
+	// 						isRest: true
+	// 					});
+	// 				}
+	// 			}
+	// 		}
+	// 		return notes;
+	// 	};
 
-		const newNotes = buildNotes();
-		// Compare with existing to avoid loops
-		const old = data.notes;
-		const equal =
-			old.length === newNotes.length &&
-			old.every((n, i) => {
-				const m = newNotes[i];
-				return (
-					n.duration === m.duration &&
-					n.note === m.note &&
-					n.isSharp === m.isSharp &&
-					n.octave === m.octave &&
-					n.dots === m.dots &&
-					n.isRest === m.isRest
-				);
-			});
-		if (!equal) {
-			setFMFData({ ...data, notes: newNotes });
-		}
-	}, [grid, steps, pitches, data, setFMFData, gridRef, gridReady]);
+	// 	const newNotes = buildNotes();
+	// 	// Compare with existing to avoid loops
+	// 	const old = data.notes;
+	// 	const equal =
+	// 		old.length === newNotes.length &&
+	// 		old.every((n, i) => {
+	// 			const m = newNotes[i];
+	// 			return (
+	// 				n.duration === m.duration &&
+	// 				n.note === m.note &&
+	// 				n.isSharp === m.isSharp &&
+	// 				n.octave === m.octave &&
+	// 				n.dots === m.dots &&
+	// 				n.isRest === m.isRest
+	// 			);
+	// 		});
+	// 	if (!equal) {
+	// 		setFMFData({ ...data, notes: newNotes });
+	// 	}
+	// }, [grid, steps, pitches, data, setFMFData, gridRef, gridReady]);
 
 	// Prevent default zoom gestures globally when sequencer is active
 	useEffect(() => {

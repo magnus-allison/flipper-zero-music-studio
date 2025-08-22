@@ -1,3 +1,11 @@
+export interface FMFData {
+	version: number;
+	bpm: number;
+	duration: number;
+	octave: number;
+	notes: FMFNote[];
+}
+
 export interface FMFNote {
 	duration: number;
 	note: string;
@@ -5,14 +13,6 @@ export interface FMFNote {
 	octave: number;
 	dots: number;
 	isRest: boolean;
-}
-
-export interface FMFData {
-	version: number;
-	bpm: number;
-	duration: number;
-	octave: number;
-	notes: FMFNote[];
 }
 
 export const parseFMF = (content: string): FMFData => {
@@ -27,60 +27,50 @@ export const parseFMF = (content: string): FMFData => {
 
 	for (const line of lines) {
 		const [key, value] = line.split(': ').map((s) => s.trim());
-		switch (key) {
-			case 'Version':
-				data.version = parseInt(value);
-				break;
-			case 'BPM':
-				data.bpm = parseInt(value);
-				break;
-			case 'Duration':
-				data.duration = parseInt(value);
-				break;
-			case 'Octave':
-				data.octave = parseInt(value);
-				break;
-			case 'Notes':
-				data.notes = parseNotes(value, data.duration, data.octave);
-				break;
-		}
+
+		if (value === undefined) continue;
+
+		if (key === 'Version') data.version = parseInt(value);
+		if (key === 'BPM') data.bpm = parseInt(value);
+		if (key === 'Duration') data.duration = parseInt(value);
+		if (key === 'Octave') data.octave = parseInt(value);
+		if (key === 'Notes') data.notes = parseNotes(value, data);
 	}
 
 	return data;
 };
 
-const parseNotes = (notesStr: string, defaultDuration: number, defaultOctave: number): FMFNote[] => {
-	// Support mixed delimiters: commas and/or whitespace
-	const noteTokens = notesStr
+const parseNotes = (notes: string, data: FMFData): FMFNote[] => {
+	// Split by commas and/or whitespace
+	const noteArray = notes
 		.split(/[\s,]+/)
 		.map((note) => note.trim())
 		.filter((note) => note.length > 0);
 
-	return noteTokens.map((noteStr) => parseNote(noteStr.trim(), defaultDuration, defaultOctave));
+	return noteArray.map((noteStr) => parseNote(noteStr.trim(), data));
 };
 
-const parseNote = (noteStr: string, defaultDuration: number, defaultOctave: number): FMFNote => {
-	// Clean the note string to remove any trailing whitespace
-	const cleanNoteStr = noteStr.trim().toUpperCase();
+const parseNote = (note: string, data: FMFData): FMFNote => {
+	const cleanNote = note.trim().toUpperCase();
+	console.log(cleanNote);
 
-	// Updated regex to be more precise about dots
 	const regex = /^(\d+)?([A-GP])(#)?(\d+)?(\.*)$/;
-	const match = cleanNoteStr.match(regex);
+	const match = cleanNote.match(regex);
 
 	if (!match) {
-		console.error(`Invalid note format: "${noteStr}" (cleaned: "${cleanNoteStr}")`);
-		throw new Error(`Invalid note format: ${noteStr}`);
+		throw new Error(`Found Invalid Note: ${note}`);
 	}
 
-	const [, duration, note, sharp, octave, dots] = match;
+	// console.log(match);
+	const [, duration, key, sharp, octave, dots] = match;
 
 	return {
-		duration: duration ? parseInt(duration) : defaultDuration,
-		note: note,
+		duration: duration ? parseInt(duration) : data.duration,
+		note: key,
 		isSharp: !!sharp,
-		octave: octave ? parseInt(octave) : defaultOctave,
+		octave: octave ? parseInt(octave) : data.octave,
 		dots: dots ? dots.length : 0,
-		isRest: note === 'P'
+		isRest: key === 'P'
 	};
 };
 

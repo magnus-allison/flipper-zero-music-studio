@@ -10,7 +10,8 @@ export const useSequencerGrid = (data: FMFData | null) => {
 			grid: [],
 			setGrid: () => {},
 			gridRef: { current: [] },
-			toggleCell: () => {}
+			toggleCell: () => {},
+			gridReady: false
 		};
 	}
 
@@ -59,12 +60,12 @@ export const useSequencerGrid = (data: FMFData | null) => {
 	}, [grid]);
 
 	// Initialize steps when data first arrives
-	const initializedRef = useRef(false);
+	const initializedRef = useRef<FMFData | null>(null);
 	useEffect(() => {
-		if (!initializedRef.current && data) {
+		if (data && data !== initializedRef.current) {
 			const suggested = Math.max(16, data.notes.length);
 			setSteps(suggested);
-			initializedRef.current = true;
+			initializedRef.current = data;
 		}
 	}, [data]);
 

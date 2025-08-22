@@ -14,7 +14,7 @@ interface FMFState {
 
 export const useFMFState = create<FMFState>((set) => ({
 	data: null,
-	setFMFData: (data) => set({ data }),
+	setFMFData: (data) => set({ data, currentStep: -1, currentNotes: [] }),
 
 	currentStep: -1,
 	setCurrentStep: (newStep) => set({ currentStep: newStep }),
