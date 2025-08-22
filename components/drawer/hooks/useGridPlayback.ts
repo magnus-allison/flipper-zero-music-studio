@@ -80,6 +80,7 @@ export const useGridPlayback = (
 	const stop = () => {
 		pause();
 		setCurrentStep(-1);
+		setCurrentNotes([]);
 	};
 
 	useEffect(() => () => pause(), []);

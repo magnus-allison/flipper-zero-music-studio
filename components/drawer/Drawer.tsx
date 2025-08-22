@@ -12,7 +12,7 @@ export const Drawer: FC = () => {
 
 	return (
 		<Card
-			className='fixed inset-x-4 bottom-0 overflow-hidden z-40 border-b-0 h-[50vh] max-h-[90vh] rounded-b-none'
+			className='fixed inset-x-4 bottom-0 overflow-hidden z-40 border-b-0 max-h-[90vh] rounded-b-none'
 			style={{ height: `${height}px` }}
 		>
 			<ResizeHandle />

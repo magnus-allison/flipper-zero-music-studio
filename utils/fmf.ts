@@ -61,7 +61,6 @@ const parseNote = (note: string, data: FMFData): FMFNote => {
 		throw new Error(`Found Invalid Note: ${note}`);
 	}
 
-	// console.log(match);
 	const [, duration, key, sharp, octave, dots] = match;
 
 	return {

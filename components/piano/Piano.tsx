@@ -13,18 +13,29 @@ interface Props {
 }
 
 export const Piano: FC<Props> = ({ className }) => {
-	const { data, currentNotes } = useFMFState();
-	const bpm = data?.bpm ?? 120;
-	const stepDuration = 60 / bpm / 2; // match sequencer eighth-note length
+	const { data, currentNotes, currentStep } = useFMFState();
+	const stepDuration = 60 / data!.bpm / 2;
 
 	const activeNames = useMemo(() => {
 		const names = new Set<string>();
-		for (const n of currentNotes) {
-			const m = n.match(/^([A-G]#?)/);
-			if (m) names.add(m[1]);
+
+		// Prioritize currentStep (manual click) over currentNotes (playback)
+		if (data && currentStep >= 0 && currentStep < data.notes.length) {
+			const note = data.notes[currentStep];
+			if (!note.isRest) {
+				const noteName = `${note.note}${note.isSharp ? '#' : ''}`;
+				names.add(noteName);
+			}
+		} else {
+			// Only use currentNotes if no specific step is selected
+			for (const n of currentNotes) {
+				const m = n.match(/^([A-G]#?)/);
+				if (m) names.add(m[1]);
+			}
 		}
+
 		return names;
-	}, [currentNotes]);
+	}, [currentNotes, data, currentStep]);
 
 	const whiteWidth = 100 / whiteNotes.length;
 	const blackAfterWhiteIdx = [0, 1, 3, 4, 5];
@@ -45,29 +56,27 @@ export const Piano: FC<Props> = ({ className }) => {
 				<div className='relative w-full h-full'>
 					<div className='flex w-full h-full'>
 						{whiteNotes.map((note, i) => (
-							<div
+							<Key
 								key={i}
-								className={cn(
-									'h-[90%] border border-black bg-transparent hover:bg-gray-100 active:bg-gray-200 cursor-pointer flex-none box-border',
-									isWhiteActive(note) && 'bg-white'
-								)}
-								style={{ width: `${whiteWidth}%` }}
+								left={(i + 0.5) * whiteWidth}
+								width={whiteWidth}
+								isActive={isWhiteActive(note)}
 								onClick={() => playNote(`${note}4`, stepDuration)}
-							></div>
+							/>
 						))}
 					</div>
 
 					{/* Black keys overlay */}
 					<div className='absolute inset-0 pointer-events-none'>
 						{blackAfterWhiteIdx.map((whiteIdx, i) => {
-							// Seam between whiteIdx and whiteIdx+1 in % of container width
-							const seamPct = (whiteIdx + 1) * whiteWidth;
+							const offset = (whiteIdx + 1) * whiteWidth;
 							return (
-								<BlackKey
+								<Key
 									key={i}
-									leftPct={seamPct}
-									widthPct={blackWidth}
-									active={isBlackActive(blackNotes[i])}
+									left={offset}
+									width={blackWidth}
+									isBlack
+									isActive={isBlackActive(blackNotes[i])}
 									onClick={() => playNote(`${blackNotes[i]}4`, stepDuration)}
 								/>
 							);
@@ -79,20 +88,22 @@ export const Piano: FC<Props> = ({ className }) => {
 	);
 };
 
-interface BlackKeyProps {
-	leftPct: number; // e.g., 14.2857
-	widthPct: number;
+interface KeyProps {
+	width: number;
+	left: number;
 	onClick: () => void;
-	active?: boolean;
+	isActive?: boolean;
+	isBlack?: boolean;
 }
 
-const BlackKey: FC<BlackKeyProps> = ({ leftPct, widthPct, onClick, active }) => (
+const Key: FC<KeyProps> = ({ width, left, onClick, isActive, isBlack }) => (
 	<div
 		onClick={onClick}
 		className={cn(
-			'absolute z-10 h-[60%] bg-black hover:bg-gray-800 active:bg-gray-700 cursor-pointer pointer-events-auto',
-			active && 'bg-gray-300'
+			'absolute h-[90%] bg-transparent z-10 cursor-pointer pointer-events-auto border box-border border-black hover:bg-gray-100 active:bg-gray-200',
+			isBlack && 'h-[60%] bg-black hover:bg-gray-800 active:bg-gray-700',
+			isActive && 'bg-[#C55D01]'
 		)}
-		style={{ left: `${leftPct}%`, width: `${widthPct}%`, transform: 'translateX(-50%)' }}
+		style={{ left: `${left}%`, width: `${width}%`, transform: 'translateX(-50%)' }}
 	/>
 );
