@@ -1,16 +1,8 @@
-// Simple bar visualiser using HTML5 Canvas and audio amplitude
 'use client';
 import { FC, useEffect, useRef } from 'react';
 import { useAmplitude } from '../drawer/hooks/useAmplitude';
 
-interface Props {
-	/** Background color of canvas (CSS color) */
-	backgroundColor?: string;
-	/** Foreground bar color (CSS color) */
-	barColor?: string;
-}
-
-export const Visualiser: FC<Props> = ({ backgroundColor = '#000000', barColor = '#FF8200' }) => {
+export const Visualiser: FC = () => {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const amplitude = useAmplitude();
 
@@ -32,15 +24,15 @@ export const Visualiser: FC<Props> = ({ backgroundColor = '#000000', barColor = 
 			if (!ctx) return;
 			const w = canvas.width;
 			const h = canvas.height;
+			const centerY = h / 2;
 
-			// Clear background
-			ctx.fillStyle = backgroundColor;
+			ctx.fillStyle = 'transparent';
 			ctx.fillRect(0, 0, w, h);
 
-			// Draw amplitude bar
-			const barHeight = Math.min(Math.max(amplitude, 0), 1) * h;
-			ctx.fillStyle = barColor;
-			ctx.fillRect(0, h - barHeight, w, barHeight);
+			const barHeight = Math.min(Math.max(amplitude, 0), 1) * (h / 2);
+			ctx.fillStyle = '#000';
+			ctx.fillRect(0, centerY - barHeight, w, barHeight);
+			ctx.fillRect(0, centerY, w, barHeight);
 
 			animationId = requestAnimationFrame(draw);
 		};
@@ -51,7 +43,7 @@ export const Visualiser: FC<Props> = ({ backgroundColor = '#000000', barColor = 
 			cancelAnimationFrame(animationId);
 			window.removeEventListener('resize', resizeCanvas);
 		};
-	}, [amplitude, backgroundColor, barColor]);
+	}, [amplitude]);
 
 	return <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />;
 };
