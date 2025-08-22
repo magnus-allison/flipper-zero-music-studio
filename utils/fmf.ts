@@ -26,7 +26,7 @@ export const parseFMF = (content: string): FMFData => {
 	};
 
 	for (const line of lines) {
-		const [key, value] = line.split(': ').map((s) => s.trim());
+		const [key, value] = line.split(':').map((s) => s.trim());
 
 		if (value === undefined) continue;
 
@@ -41,6 +41,7 @@ export const parseFMF = (content: string): FMFData => {
 };
 
 const parseNotes = (notes: string, data: FMFData): FMFNote[] => {
+	console.log(notes);
 	// Split by commas
 	const noteArray = notes
 		.split(',')
@@ -51,36 +52,24 @@ const parseNotes = (notes: string, data: FMFData): FMFNote[] => {
 };
 
 const parseNote = (note: string, data: FMFData): FMFNote => {
-	const cleanNote = note.trim().toLowerCase();
-	console.log('Parsing note:', cleanNote);
+	const cleanNote = note.trim().toUpperCase();
 
-	// Match pattern: optional duration + note letter + optional sharp + optional octave + optional dots
-	// Examples: 16d#6, 32p, 8f#6, b6, p, c#7
-	const regex = /^(\d+)?([a-gp])(#)?(\d+)?(\.*)$/;
+	const regex = /^(\d+)?([A-GP])(#)?(\d+)?(\.*)$/;
 	const match = cleanNote.match(regex);
 
 	if (!match) {
-		console.error(`Found Invalid Note: ${note}`);
-		// Return a rest note as fallback
-		return {
-			duration: data.duration,
-			note: 'P',
-			isSharp: false,
-			octave: data.octave,
-			dots: 0,
-			isRest: true
-		};
+		throw new Error(`Found Invalid Note: ${note}`);
 	}
 
 	const [, duration, key, sharp, octave, dots] = match;
 
 	return {
 		duration: duration ? parseInt(duration) : data.duration,
-		note: key.toUpperCase(),
+		note: key,
 		isSharp: !!sharp,
 		octave: octave ? parseInt(octave) : data.octave,
 		dots: dots ? dots.length : 0,
-		isRest: key.toLowerCase() === 'p'
+		isRest: key === 'P'
 	};
 };
 

@@ -6,15 +6,17 @@ import { Flipper } from '@/components/flipper/Flipper';
 import { Library } from '@/components/library';
 import { Button } from '@/components/ui/Button';
 import { Menu } from '@/components/Menu';
+import { Help } from '@/components/Help';
 import { Suspense } from 'react';
 import Image from 'next/image';
 import { Header } from './Header';
+import { Convert } from './convert/Convert';
 
 interface Props {
 	files: string[];
 }
 
-export type ActiveView = 'Studio' | 'Library' | 'Help';
+export type ActiveView = 'Studio' | 'Library' | 'Help' | 'Convert';
 
 export const App: FC<Props> = ({ files }) => {
 	const [activeView, setActiveView] = useState<ActiveView>('Studio');
@@ -39,7 +41,8 @@ export const App: FC<Props> = ({ files }) => {
 					</div>
 				)}
 				{activeView === 'Library' && <Library />}
-				{/* {activeView === 'Help' && <Help />} */}
+				{activeView === 'Convert' && <Convert />}
+				{activeView === 'Help' && <Help />}
 			</div>
 		</div>
 	);

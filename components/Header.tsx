@@ -29,6 +29,9 @@ export const Header: FC<Props> = ({ activeView, setActiveView }) => {
 					<MiniButton onClick={() => setActiveView('Library')} selected={activeView === 'Library'}>
 						Library
 					</MiniButton>
+					<MiniButton onClick={() => setActiveView('Convert')} selected={activeView === 'Convert'}>
+						Convert
+					</MiniButton>
 					<MiniButton onClick={() => setActiveView('Help')} selected={activeView === 'Help'}>
 						Help
 					</MiniButton>
