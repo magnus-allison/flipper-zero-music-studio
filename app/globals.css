@@ -26,3 +26,60 @@ body {
 .hide-scrollbar::-webkit-scrollbar {
 	display: none; /* Chrome, Safari and Opera */
 }
+
+/* RGB Background Animation */
+@keyframes rainbow {
+	0% {
+		border-color: #ff0000;
+	}
+	16.66% {
+		border-color: #ff8000;
+	}
+	33.33% {
+		border-color: #ffff00;
+	}
+	50% {
+		border-color: #00ff00;
+	}
+	66.66% {
+		border-color: #0080ff;
+	}
+	83.33% {
+		border-color: #8000ff;
+	}
+	100% {
+		border-color: #ff0000;
+	}
+}
+
+@keyframes rainbow-bg {
+	0% {
+		background-color: #ff0000;
+	}
+	16.66% {
+		background-color: #ff8000;
+	}
+	33.33% {
+		background-color: #ffff00;
+	}
+	50% {
+		background-color: #00ff00;
+	}
+	66.66% {
+		background-color: #0080ff;
+	}
+	83.33% {
+		background-color: #8000ff;
+	}
+	100% {
+		background-color: #ff0000;
+	}
+}
+
+.border-rainbow {
+	animation: rainbow 3s linear infinite;
+}
+
+.bg-animate-rainbow {
+	animation: rainbow-bg 4s ease-in-out infinite;
+}

@@ -41,9 +41,9 @@ export const parseFMF = (content: string): FMFData => {
 };
 
 const parseNotes = (notes: string, data: FMFData): FMFNote[] => {
-	// Split by commas and/or whitespace
+	// Split by commas
 	const noteArray = notes
-		.split(/[\s,]+/)
+		.split(',')
 		.map((note) => note.trim())
 		.filter((note) => note.length > 0);
 
@@ -51,25 +51,36 @@ const parseNotes = (notes: string, data: FMFData): FMFNote[] => {
 };
 
 const parseNote = (note: string, data: FMFData): FMFNote => {
-	const cleanNote = note.trim().toUpperCase();
-	console.log(cleanNote);
+	const cleanNote = note.trim().toLowerCase();
+	console.log('Parsing note:', cleanNote);
 
-	const regex = /^(\d+)?([A-GP])(#)?(\d+)?(\.*)$/;
+	// Match pattern: optional duration + note letter + optional sharp + optional octave + optional dots
+	// Examples: 16d#6, 32p, 8f#6, b6, p, c#7
+	const regex = /^(\d+)?([a-gp])(#)?(\d+)?(\.*)$/;
 	const match = cleanNote.match(regex);
 
 	if (!match) {
-		throw new Error(`Found Invalid Note: ${note}`);
+		console.error(`Found Invalid Note: ${note}`);
+		// Return a rest note as fallback
+		return {
+			duration: data.duration,
+			note: 'P',
+			isSharp: false,
+			octave: data.octave,
+			dots: 0,
+			isRest: true
+		};
 	}
 
 	const [, duration, key, sharp, octave, dots] = match;
 
 	return {
 		duration: duration ? parseInt(duration) : data.duration,
-		note: key,
+		note: key.toUpperCase(),
 		isSharp: !!sharp,
 		octave: octave ? parseInt(octave) : data.octave,
 		dots: dots ? dots.length : 0,
-		isRest: key === 'P'
+		isRest: key.toLowerCase() === 'p'
 	};
 };
 
@@ -88,4 +99,50 @@ export const calculateNoteDuration = (note: FMFNote, bpm: number): number => {
 	}
 
 	return duration;
+};
+
+export const generateFMF = (data: FMFData): string => {
+	const lines = [
+		'Filetype: Flipper Music Format',
+		`Version: ${data.version}`,
+		`BPM: ${data.bpm}`,
+		`Duration: ${data.duration}`,
+		`Octave: ${data.octave}`,
+		`Notes: ${generateNotesString(data.notes)}`
+	];
+
+	return lines.join('\n') + '\n';
+};
+
+const generateNotesString = (notes: FMFNote[]): string => {
+	return notes
+		.map((note) => {
+			let noteStr = '';
+
+			// Add duration if different from default
+			if (note.duration !== 4) {
+				noteStr += note.duration;
+			}
+
+			// Add note
+			noteStr += note.note;
+
+			// Add sharp
+			if (note.isSharp) {
+				noteStr += '#';
+			}
+
+			// Add octave if different from default
+			if (note.octave !== 4) {
+				noteStr += note.octave;
+			}
+
+			// Add dots
+			if (note.dots > 0) {
+				noteStr += '.'.repeat(note.dots);
+			}
+
+			return noteStr;
+		})
+		.join(', ');
 };

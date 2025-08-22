@@ -1,7 +1,7 @@
 'use client';
 import { Card } from '@/components/ui/Card';
 import { FC, use, useEffect } from 'react';
-import { Button } from './ui/Button';
+import { MiniButton } from './ui/Button';
 import Image from 'next/image';
 import { useFMFState } from '@/state/fmf';
 import { loadFMF } from '@/app/actions/loadFMF';
@@ -14,17 +14,17 @@ export const FileList: FC<Props> = ({ files }) => {
 	const { setFMFData } = useFMFState();
 
 	useEffect(() => {
-		loadFMF('Amazing_Grace.fmf').then((data) => {
+		loadFMF('Airwolf.fmf').then((data) => {
 			setFMFData(data);
 		});
 	}, [setFMFData]);
 
 	return (
-		<Card>
+		<Card className='z-[100] relative'>
 			<ul className='flex flex-col gap-2'>
 				{files.map((name) => (
 					<li key={name}>
-						<Button
+						<MiniButton
 							className='lowercase py-0 text-2xl'
 							onClick={() => {
 								loadFMF(name).then((data) => {
@@ -42,7 +42,7 @@ export const FileList: FC<Props> = ({ files }) => {
 							}
 						>
 							{name}
-						</Button>
+						</MiniButton>
 					</li>
 				))}
 			</ul>

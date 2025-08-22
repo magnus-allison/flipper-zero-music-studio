@@ -11,7 +11,7 @@ export const Visualiser: FC = () => {
 	const amplitude = useAmplitude();
 	const [waveType, setWaveType] = useState<WaveType>('sine');
 
-	const waveTypes: WaveType[] = ['sine', 'bars', 'spiral', 'particles', 'rings', 'lightning', 'frequency'];
+	const waveTypes: WaveType[] = ['sine', 'spiral', 'particles', 'rings', 'lightning', 'frequency', 'bars'];
 	const currentIndex = waveTypes.indexOf(waveType);
 
 	const nextWave = () => {
@@ -259,7 +259,7 @@ export const Visualiser: FC = () => {
 							key={type}
 							onClick={() => setWaveType(type)}
 							className={cn(
-								'w-1.5 h-1.5 rounded-full transition-colors border',
+								'w-1.5 h-1.5 mt-1 rounded-full transition-colors border',
 								index === currentIndex && 'bg-black'
 							)}
 						/>
@@ -276,7 +276,7 @@ const Button = ({ onClick, children }: { onClick: () => void; children: React.Re
 	<button
 		onClick={onClick}
 		className={cn(
-			'w-4 h-4 flex items-center justify-center rounded-full text-black text-4xl font-bold hover:bg-flipper-dark-orange/20 transition-colors cursor-pointer',
+			'w-4 h-4 flex items-center justify-center rounded-full text-black text-4xl font-bold transition-colors cursor-pointer',
 			flipperFontClass
 		)}
 	>

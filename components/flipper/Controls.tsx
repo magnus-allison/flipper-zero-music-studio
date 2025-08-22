@@ -1,6 +1,6 @@
 import { type FC } from 'react';
 import { type FlipperScreen } from './Flipper';
-import { Button } from '../ui/Button';
+import { MiniButton } from '../ui/Button';
 
 interface Props {
 	onChange: (mode: FlipperScreen) => void;
@@ -10,8 +10,18 @@ interface Props {
 export const Controls: FC<Props> = ({ mode, onChange }) => {
 	return (
 		<div className='flex gap-2 mb-4'>
-			<Button onClick={() => onChange('Piano')}>Piano</Button>
-			<Button onClick={() => onChange('Visualizer')}>Visualizer</Button>
+			<MiniButton onClick={() => onChange('Piano')} selected={mode === 'Piano'}>
+				Piano
+			</MiniButton>
+			<MiniButton onClick={() => onChange('Visualizer')} selected={mode === 'Visualizer'}>
+				Visualizer
+			</MiniButton>
+			<MiniButton selected={mode === 'Dolphin'} onClick={() => onChange('Dolphin')}>
+				Dolphin
+			</MiniButton>
+			<MiniButton selected={mode === 'Settings'} onClick={() => onChange('Settings')}>
+				Settings
+			</MiniButton>
 		</div>
 	);
 };
