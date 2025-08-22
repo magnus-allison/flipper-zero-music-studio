@@ -1,5 +1,6 @@
 import { useFMFState } from '@/state/fmf';
-import { type FC } from 'react';
+import { type FC, useMemo } from 'react';
+import { calculateNoteDuration } from '@/utils/fmf';
 import Image from 'next/image';
 import { GridPlayer } from './GridPlayer';
 
@@ -7,8 +8,12 @@ export const ProgressBar: FC = () => {
 	const { data, currentStep } = useFMFState();
 	if (!data) return null;
 
-	const stepMs = 120000 / (data.bpm / 2);
-	const transitionMs = Math.max(80, Math.min(250, Math.round(stepMs * 0.7)));
+	const transitionMs = useMemo(() => {
+		if (!data || currentStep < 0 || currentStep >= data.notes.length) return 150;
+		const note = data.notes[currentStep];
+		const ms = Math.max(50, Math.round(calculateNoteDuration(note, data.bpm) * 1000));
+		return Math.min(2000, ms);
+	}, [data, currentStep]);
 
 	return (
 		<div className='mb-3'>

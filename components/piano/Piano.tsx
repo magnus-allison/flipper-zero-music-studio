@@ -3,6 +3,7 @@ import { type FC, useMemo } from 'react';
 import { playNote } from '../../utils/sound';
 import { cn } from '@/utils/cn';
 import { useFMFState } from '@/state/fmf';
+import { flipperFontClass } from '@/utils/font';
 
 const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const blackNotes = ['C#', 'D#', 'F#', 'G#', 'A#'];
@@ -12,8 +13,10 @@ interface Props {
 }
 
 export const Piano: FC<Props> = ({ className }) => {
-	const { currentNotes } = useFMFState();
-	// Build a set of active note names without octave, e.g., "C#" from "C#4"
+	const { data, currentNotes } = useFMFState();
+	const bpm = data?.bpm ?? 120;
+	const stepDuration = 60 / bpm / 2; // match sequencer eighth-note length
+
 	const activeNames = useMemo(() => {
 		const names = new Set<string>();
 		for (const n of currentNotes) {
@@ -22,15 +25,11 @@ export const Piano: FC<Props> = ({ className }) => {
 		}
 		return names;
 	}, [currentNotes]);
-	// Relative layout
-	const whiteCount = whiteNotes.length; // 7
-	const whiteWidthPct = 100 / whiteCount; // ~14.2857%
-	// Black keys sit between these white key indices: C-D, D-E, F-G, G-A, A-B
-	const blackAfterWhiteIdx = [0, 1, 3, 4, 5];
-	// Black key width as a fraction of white key width
-	const blackWidthPct = whiteWidthPct * 0.6; // ~60% of white key width
 
-	// Helpers to check if a visual key is active
+	const whiteWidth = 100 / whiteNotes.length;
+	const blackAfterWhiteIdx = [0, 1, 3, 4, 5];
+	const blackWidth = whiteWidth * 0.6;
+
 	const isWhiteActive = (note: string) => activeNames.has(note);
 	const isBlackActive = (note: string) => activeNames.has(note);
 
@@ -41,7 +40,7 @@ export const Piano: FC<Props> = ({ className }) => {
 				className
 			)}
 		>
-			<p>Music Player</p>
+			<p className={flipperFontClass}>Music Player</p>
 			<div className='w-full h-full px-6 pt-1'>
 				<div className='relative w-full h-full'>
 					<div className='flex w-full h-full'>
@@ -52,8 +51,8 @@ export const Piano: FC<Props> = ({ className }) => {
 									'h-[90%] border border-black bg-transparent hover:bg-gray-100 active:bg-gray-200 cursor-pointer flex-none box-border',
 									isWhiteActive(note) && 'bg-white'
 								)}
-								style={{ width: `${whiteWidthPct}%` }}
-								onClick={() => playNote(`${note}4`)}
+								style={{ width: `${whiteWidth}%` }}
+								onClick={() => playNote(`${note}4`, stepDuration)}
 							></div>
 						))}
 					</div>
@@ -62,14 +61,14 @@ export const Piano: FC<Props> = ({ className }) => {
 					<div className='absolute inset-0 pointer-events-none'>
 						{blackAfterWhiteIdx.map((whiteIdx, i) => {
 							// Seam between whiteIdx and whiteIdx+1 in % of container width
-							const seamPct = (whiteIdx + 1) * whiteWidthPct; // e.g., 14.2857%, 28.5714%, ...
+							const seamPct = (whiteIdx + 1) * whiteWidth;
 							return (
 								<BlackKey
 									key={i}
 									leftPct={seamPct}
-									widthPct={blackWidthPct}
+									widthPct={blackWidth}
 									active={isBlackActive(blackNotes[i])}
-									onClick={() => playNote(`${blackNotes[i]}4`)}
+									onClick={() => playNote(`${blackNotes[i]}4`, stepDuration)}
 								/>
 							);
 						})}

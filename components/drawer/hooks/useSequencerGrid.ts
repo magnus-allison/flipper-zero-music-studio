@@ -14,21 +14,43 @@ export const useSequencerGrid = (data: FMFData | null) => {
 		};
 	}
 
-	// Sequencer grid: pitches from C5 down to C3
+	// Sequencer grid: dynamic pitch range derived from FMF notes (fallback to a sane default)
 	const pitches = useMemo(() => {
 		const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+		let minOct = Number.POSITIVE_INFINITY;
+		let maxOct = Number.NEGATIVE_INFINITY;
+		if (data && Array.isArray(data.notes) && data.notes.length > 0) {
+			for (const n of data.notes) {
+				if (!n.isRest && Number.isFinite(n.octave)) {
+					if (n.octave < minOct) minOct = n.octave;
+					if (n.octave > maxOct) maxOct = n.octave;
+				}
+			}
+		}
+		if (!Number.isFinite(minOct) || !Number.isFinite(maxOct)) {
+			// Fallback window around project octave if no pitched notes present
+			const base = data?.octave ?? 5;
+			minOct = Math.max(1, base - 2);
+			maxOct = Math.min(8, base + 1);
+		}
+		// Clamp and ensure order
+		minOct = Math.max(1, Math.min(8, minOct));
+		maxOct = Math.max(minOct, Math.min(8, maxOct));
+
 		const result: string[] = [];
-		for (let oct = 5; oct >= 3; oct--) {
+		for (let oct = maxOct; oct >= minOct; oct--) {
 			for (const n of names) result.push(`${n}${oct}`);
 		}
 		return result;
-	}, []);
+	}, [data]);
 
 	const [steps, setSteps] = useState<number>(16);
 
 	const [grid, setGrid] = useState<boolean[][]>(() =>
 		Array.from({ length: pitches.length }, () => Array.from({ length: 16 }, () => false))
 	);
+
+	const [gridReady, setGridReady] = useState<boolean>(false);
 
 	// Keep a ref to the current grid for timer callbacks
 	const gridRef = useRef(grid);
@@ -48,6 +70,7 @@ export const useSequencerGrid = (data: FMFData | null) => {
 
 	// Populate grid from FMF notes when data changes
 	useEffect(() => {
+		setGridReady(false);
 		const cols = steps;
 		const newGrid = Array.from({ length: pitches.length }, () =>
 			Array.from({ length: cols }, () => false)
@@ -67,6 +90,7 @@ export const useSequencerGrid = (data: FMFData | null) => {
 		}
 		setGrid(newGrid);
 		gridRef.current = newGrid;
+		setGridReady(true);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [data, steps, pitches]);
 
@@ -84,11 +108,18 @@ export const useSequencerGrid = (data: FMFData | null) => {
 	const toggleCell = (row: number, col: number) => {
 		setGrid((g) => {
 			const copy = g.map((r) => r.slice());
-			copy[row][col] = !copy[row][col];
+			const willEnable = !copy[row][col];
+			if (willEnable) {
+				// Enforce one note per step: clear this column across all rows
+				for (let r = 0; r < copy.length; r++) {
+					copy[r][col] = false;
+				}
+			}
+			copy[row][col] = willEnable;
 			gridRef.current = copy;
 			return copy;
 		});
 	};
 
-	return { pitches, steps, setSteps, grid, setGrid, gridRef, toggleCell } as const;
+	return { pitches, steps, setSteps, grid, setGrid, gridRef, toggleCell, gridReady } as const;
 };

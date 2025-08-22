@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFMFState } from '@/state/fmf';
 import { playNote, resumeAudio } from '@/utils/sound';
+import { calculateNoteDuration } from '@/utils/fmf';
 
 export const useGridPlayback = (
 	pitches: string[],
@@ -13,17 +14,16 @@ export const useGridPlayback = (
 	const bpm = data?.bpm || 120; // Default to 120 if not set
 	const [isPlaying, setIsPlaying] = useState(false);
 	const { currentStep, setCurrentStep, setCurrentNotes } = useFMFState();
-	const intervalRef = useRef<number | null>(null);
+	const timeoutRef = useRef<number | null>(null);
 	const startingRef = useRef<boolean>(false);
 
 	const start = async () => {
-		if (startingRef.current || intervalRef.current) return;
+		if (startingRef.current || timeoutRef.current) return;
 		startingRef.current = true;
 		try {
 			await resumeAudio();
-			if (intervalRef.current) return;
+			if (timeoutRef.current) return;
 			setIsPlaying(true);
-			const intervalMs = 60_000 / bpm / 2; // eighth-note steps
 			// Decide the starting step respecting the loop range if present
 			let step: number;
 			if (loopStart !== null && loopEnd !== null) {
@@ -37,28 +37,32 @@ export const useGridPlayback = (
 				step = currentStep >= 0 ? currentStep : 0;
 			}
 			setCurrentStep(step);
-			intervalRef.current = window.setInterval(() => {
-				// Find a single active note for this step (monophonic)
-				let selectedNote: string | null = null;
-				for (let r = 0; r < gridRef.current.length; r++) {
-					if (gridRef.current[r][step]) {
-						selectedNote = pitches[r];
-						break; // choose the first found (highest pitch row)
-					}
-				}
-				if (selectedNote) {
-					playNote(selectedNote, 60 / bpm / 2);
-					setCurrentNotes([selectedNote]);
+			const tick = () => {
+				if (!data || !data.notes || data.notes.length === 0) return;
+				// Use FMF data for pitch/rest and duration per step
+				const note = data.notes[step % data.notes.length];
+				const delaySec = calculateNoteDuration(note, data.bpm);
+				if (!note.isRest) {
+					const noteName = `${note.note}${note.isSharp ? '#' : ''}${note.octave}`;
+					playNote(noteName, delaySec);
+					setCurrentNotes([noteName]);
 				} else {
 					setCurrentNotes([]);
 				}
 				setCurrentStep(step);
+
+				// Compute next step respecting loop bounds
 				if (loopStart !== null && loopEnd !== null) {
 					step = step >= loopEnd ? loopStart : step + 1;
 				} else {
 					step = (step + 1) % steps;
 				}
-			}, intervalMs);
+
+				// Schedule next tick with this step's duration
+				timeoutRef.current = window.setTimeout(tick, Math.max(1, Math.round(delaySec * 1000)));
+			};
+
+			tick();
 		} finally {
 			startingRef.current = false;
 		}
@@ -67,9 +71,9 @@ export const useGridPlayback = (
 	const pause = () => {
 		setIsPlaying(false);
 		startingRef.current = false;
-		if (intervalRef.current) {
-			clearInterval(intervalRef.current);
-			intervalRef.current = null;
+		if (timeoutRef.current) {
+			clearTimeout(timeoutRef.current);
+			timeoutRef.current = null;
 		}
 	};
 

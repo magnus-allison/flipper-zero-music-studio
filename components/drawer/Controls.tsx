@@ -1,16 +1,10 @@
 import { type FC, type ButtonHTMLAttributes } from 'react';
 import Image from 'next/image';
-import localFont from 'next/font/local';
 import { cn } from '@/utils/cn';
 import { Button } from '../ui/Button';
 import { useFMFState } from '@/state/fmf';
 import { useDrawerStore } from '@/state/drawer';
-
-const flipperFont = localFont({
-	src: '../../public/fonts/haxrcorp-4089.otf',
-	variable: '--font-flipper',
-	display: 'swap'
-});
+import { flipperFontClass } from '@/utils/font';
 
 interface Props {
 	isPlaying: boolean;
@@ -48,9 +42,18 @@ export const Controls: FC<Props> = ({
 		if (isNaN(bpm)) return;
 		useFMFState.getState().setFMFData({ ...data, bpm });
 	};
+	const changeDuration = (duration: number) => {
+		if (!Number.isFinite(duration) || duration <= 0) return;
+		// Common musical durations are powers of two; snap to nearest valid if desired
+		const allowed = [1, 2, 4, 8, 16, 32, 64];
+		const snap = allowed.reduce((prev, curr) =>
+			Math.abs(curr - duration) < Math.abs(prev - duration) ? curr : prev
+		);
+		useFMFState.getState().setFMFData({ ...data, duration: snap });
+	};
 
 	return (
-		<div className={cn('flex items-center gap-3 mb-3 flex-wrap', flipperFont.className)}>
+		<div className={cn('flex items-center gap-3 mb-3 flex-wrap', flipperFontClass)}>
 			<Button
 				onClick={onPlayPause}
 				icon={
@@ -95,6 +98,18 @@ export const Controls: FC<Props> = ({
 				/>
 			</label>
 			<label className='text-2xl text-flipper-orange flex items-center gap-2'>
+				<span>Duration:</span>
+				<input
+					type='number'
+					value={data.duration}
+					min={1}
+					max={64}
+					step={1}
+					onChange={(e) => changeDuration(Number(e.target.value))}
+					className='flp-input w-20'
+				/>
+			</label>
+			<label className='text-2xl text-flipper-orange flex items-center gap-2'>
 				<span>Steps:</span>
 				<input
 					type='number'
@@ -125,8 +140,10 @@ export const Controls: FC<Props> = ({
 				className='flp-btn px-3 py-1 ml-auto'
 				icon={
 					<>
-						{height >= 300 && <Image src='/assets/arrow-up.svg' alt='' width={16} height={16} />}
-						{height < 300 && <Image src='/assets/arrow-down.svg' alt='' width={16} height={16} />}
+						{height < 300 && <Image src='/assets/arrow-up.svg' alt='' width={16} height={16} />}
+						{height >= 300 && (
+							<Image src='/assets/arrow-down.svg' alt='' width={16} height={16} />
+						)}
 					</>
 				}
 			>

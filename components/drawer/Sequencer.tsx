@@ -13,11 +13,12 @@ import { useFMFState } from '@/state/fmf';
 
 export const Sequencer: FC = () => {
 	const { data, setFMFData } = useFMFState();
+	console.log('Sequencer render with data:', data);
 	const [showFMF, setShowFMF] = useState(false);
 	// Placeholder ref kept for API compatibility; not used directly here
 	const timelineRef = { current: null as HTMLDivElement | null };
 
-	const { pitches, steps, setSteps, grid, gridRef, toggleCell } = useSequencerGrid(data);
+	const { pitches, steps, setSteps, grid, gridRef, toggleCell, gridReady } = useSequencerGrid(data);
 	const {
 		loopStart,
 		loopEnd,
@@ -47,7 +48,7 @@ export const Sequencer: FC = () => {
 
 	// Derive FMF notes from the current grid so store stays in sync with sequencer edits
 	useEffect(() => {
-		if (!data) return;
+		if (!data || !gridReady) return;
 		// Build notes: one column -> one note/rest (first active row wins)
 		const buildNotes = () => {
 			const notes = [] as FMFNote[];
@@ -59,39 +60,45 @@ export const Sequencer: FC = () => {
 						break;
 					}
 				}
+				const prev = data.notes[c];
 				if (chosen) {
 					// chosen like "C#4" or "A4"
 					const m = chosen.match(/^([A-G])(#)?(\d+)$/);
 					if (m) {
 						const [, letter, sharp, oct] = m;
 						notes.push({
-							duration: data.defaultDuration,
+							duration: prev?.duration ?? data.duration,
 							note: letter,
 							isSharp: !!sharp,
 							octave: parseInt(oct, 10),
-							dots: 0,
+							dots: prev?.dots ?? 0,
 							isRest: false
 						});
 					} else {
 						// Fallback to rest if parsing fails
 						notes.push({
-							duration: data.defaultDuration,
+							duration: prev?.duration ?? data.duration,
 							note: 'P',
 							isSharp: false,
-							octave: data.defaultOctave,
-							dots: 0,
+							octave: data.octave,
+							dots: prev?.dots ?? 0,
 							isRest: true
 						});
 					}
 				} else {
-					notes.push({
-						duration: data.defaultDuration,
-						note: 'P',
-						isSharp: false,
-						octave: data.defaultOctave,
-						dots: 0,
-						isRest: true
-					});
+					// No cell active in this column: keep previous parsed note if present; otherwise rest
+					if (prev) {
+						notes.push({ ...prev });
+					} else {
+						notes.push({
+							duration: data.duration,
+							note: 'P',
+							isSharp: false,
+							octave: data.octave,
+							dots: 0,
+							isRest: true
+						});
+					}
 				}
 			}
 			return notes;
@@ -116,7 +123,7 @@ export const Sequencer: FC = () => {
 		if (!equal) {
 			setFMFData({ ...data, notes: newNotes });
 		}
-	}, [grid, steps, pitches, data, setFMFData, gridRef]);
+	}, [grid, steps, pitches, data, setFMFData, gridRef, gridReady]);
 
 	// Prevent default zoom gestures globally when sequencer is active
 	useEffect(() => {
