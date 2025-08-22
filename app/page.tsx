@@ -1,6 +1,6 @@
 import { Drawer } from '@/components/drawer/Drawer';
 import { FileList } from '@/components/FileList';
-import { Flipper } from '@/components/piano/Flipper';
+import { Flipper } from '@/components/flipper/Flipper';
 import { Suspense } from 'react';
 import { listFiles } from './actions/getFiles';
 import { loadFMF } from './actions/loadFMF';

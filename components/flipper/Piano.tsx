@@ -45,12 +45,7 @@ export const Piano: FC<Props> = ({ className }) => {
 	const isBlackActive = (note: string) => activeNames.has(note);
 
 	return (
-		<div
-			className={cn(
-				'flex flex-col items-center p-1 border border-black w-[37.9%] h-[46.8%] rounded-md bg-[#FF8200]',
-				className
-			)}
-		>
+		<div className={cn('flex flex-col items-center w-full h-full', className)}>
 			<p className={flipperFontClass}>Music Player</p>
 			<div className='w-full h-full px-6 pt-1'>
 				<div className='relative w-full h-full'>

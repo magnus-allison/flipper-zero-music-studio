@@ -1,7 +1,7 @@
 // Simple bar visualiser using HTML5 Canvas and audio amplitude
 'use client';
 import { FC, useEffect, useRef } from 'react';
-import { useAmplitude } from './hooks/useAmplitude';
+import { useAmplitude } from '../drawer/hooks/useAmplitude';
 
 interface Props {
 	/** Background color of canvas (CSS color) */
