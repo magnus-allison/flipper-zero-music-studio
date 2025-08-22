@@ -1,7 +1,8 @@
 'use client';
-import { type FC } from 'react';
+import { type FC, useMemo } from 'react';
 import { playNote } from '../../utils/sound';
 import { cn } from '@/utils/cn';
+import { useFMFState } from '@/state/fmf';
 
 const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const blackNotes = ['C#', 'D#', 'F#', 'G#', 'A#'];
@@ -11,6 +12,16 @@ interface Props {
 }
 
 export const Piano: FC<Props> = ({ className }) => {
+	const { currentNotes } = useFMFState();
+	// Build a set of active note names without octave, e.g., "C#" from "C#4"
+	const activeNames = useMemo(() => {
+		const names = new Set<string>();
+		for (const n of currentNotes) {
+			const m = n.match(/^([A-G]#?)/);
+			if (m) names.add(m[1]);
+		}
+		return names;
+	}, [currentNotes]);
 	// Relative layout
 	const whiteCount = whiteNotes.length; // 7
 	const whiteWidthPct = 100 / whiteCount; // ~14.2857%
@@ -18,6 +29,10 @@ export const Piano: FC<Props> = ({ className }) => {
 	const blackAfterWhiteIdx = [0, 1, 3, 4, 5];
 	// Black key width as a fraction of white key width
 	const blackWidthPct = whiteWidthPct * 0.6; // ~60% of white key width
+
+	// Helpers to check if a visual key is active
+	const isWhiteActive = (note: string) => activeNames.has(note);
+	const isBlackActive = (note: string) => activeNames.has(note);
 
 	return (
 		<div
@@ -33,7 +48,10 @@ export const Piano: FC<Props> = ({ className }) => {
 						{whiteNotes.map((note, i) => (
 							<div
 								key={i}
-								className='h-[90%] border border-black bg-transparent hover:bg-gray-100 active:bg-gray-200 cursor-pointer flex-none box-border'
+								className={cn(
+									'h-[90%] border border-black bg-transparent hover:bg-gray-100 active:bg-gray-200 cursor-pointer flex-none box-border',
+									isWhiteActive(note) && 'bg-white'
+								)}
 								style={{ width: `${whiteWidthPct}%` }}
 								onClick={() => playNote(`${note}4`)}
 							></div>
@@ -50,6 +68,7 @@ export const Piano: FC<Props> = ({ className }) => {
 									key={i}
 									leftPct={seamPct}
 									widthPct={blackWidthPct}
+									active={isBlackActive(blackNotes[i])}
 									onClick={() => playNote(`${blackNotes[i]}4`)}
 								/>
 							);
@@ -65,13 +84,15 @@ interface BlackKeyProps {
 	leftPct: number; // e.g., 14.2857
 	widthPct: number;
 	onClick: () => void;
+	active?: boolean;
 }
 
-const BlackKey: FC<BlackKeyProps> = ({ leftPct, widthPct, onClick }) => (
+const BlackKey: FC<BlackKeyProps> = ({ leftPct, widthPct, onClick, active }) => (
 	<div
 		onClick={onClick}
 		className={cn(
-			'absolute z-10 h-[60%] bg-black hover:bg-gray-800 active:bg-gray-700 cursor-pointer pointer-events-auto'
+			'absolute z-10 h-[60%] bg-black hover:bg-gray-800 active:bg-gray-700 cursor-pointer pointer-events-auto',
+			active && 'bg-gray-300'
 		)}
 		style={{ left: `${leftPct}%`, width: `${widthPct}%`, transform: 'translateX(-50%)' }}
 	/>

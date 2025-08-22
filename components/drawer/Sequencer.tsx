@@ -1,6 +1,6 @@
 'use client';
 import { type FC, useState, useEffect } from 'react';
-import { FMFData } from '../../utils/fmf';
+import { FMFData, FMFNote } from '../../utils/fmf';
 import { Controls } from './Controls';
 import { NotePlayer } from './NotePlayer';
 import { GridPlayer } from './GridPlayer';
@@ -9,17 +9,10 @@ import { useSequencerGrid } from './hooks/useSequencerGrid';
 import { useLoopSelection } from './hooks/useLoopSelection';
 import { useZoom } from './hooks/useZoom';
 import { useGridPlayback } from './hooks/useGridPlayback';
-import { useFMFPlayback } from './hooks/useFMFPlayback';
 import { useFMFState } from '@/state/fmf';
 
-interface Props {
-	drawerHeightPx?: number;
-}
-
-export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
-	const { data } = useFMFState();
-	const [bpm, setBpm] = useState(data?.bpm || 120);
-	const [expanded, setExpanded] = useState(true);
+export const Sequencer: FC = () => {
+	const { data, setFMFData } = useFMFState();
 	const [showFMF, setShowFMF] = useState(false);
 	// Placeholder ref kept for API compatibility; not used directly here
 	const timelineRef = { current: null as HTMLDivElement | null };
@@ -36,22 +29,14 @@ export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
 	} = useLoopSelection();
 	const { zoom, zoomIn, zoomOut, handleTouchStart, handleTouchMove, handleTouchEnd, handleWheel } =
 		useZoom(1);
-	const { isPlaying, currentStep, setCurrentStep, start, pause, stop } = useGridPlayback(
-		pitches,
-		gridRef,
-		bpm,
-		steps,
-		loopStart,
-		loopEnd
-	);
-	const { currentNoteIndex } = useFMFPlayback(data, bpm); // prepared for FMF mode if needed later
+	const { isPlaying, start, pause, stop } = useGridPlayback(pitches, gridRef, steps, loopStart, loopEnd);
+	const { currentStep } = useFMFState();
 
 	const handlePlayPause = () => {
 		if (isPlaying) pause();
 		else start();
 	};
 
-	const toggleExpanded = () => setExpanded((v) => !v);
 	const toggleFMF = () => setShowFMF((v) => !v);
 
 	// Calculate dynamic cell size based on zoom
@@ -60,22 +45,78 @@ export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
 
 	// None - handled in hooks
 
-	// Push page content up by adding bottom padding equal to drawer height when expanded
+	// Derive FMF notes from the current grid so store stays in sync with sequencer edits
 	useEffect(() => {
-		const previous = document.body.style.paddingBottom;
-		if (expanded) {
-			if (drawerHeightPx && drawerHeightPx > 0) {
-				document.body.style.paddingBottom = `${drawerHeightPx}px`;
-			} else {
-				document.body.style.paddingBottom = '50vh';
+		if (!data) return;
+		// Build notes: one column -> one note/rest (first active row wins)
+		const buildNotes = () => {
+			const notes = [] as FMFNote[];
+			for (let c = 0; c < steps; c++) {
+				let chosen: string | null = null;
+				for (let r = 0; r < pitches.length; r++) {
+					if (gridRef.current[r] && gridRef.current[r][c]) {
+						chosen = pitches[r];
+						break;
+					}
+				}
+				if (chosen) {
+					// chosen like "C#4" or "A4"
+					const m = chosen.match(/^([A-G])(#)?(\d+)$/);
+					if (m) {
+						const [, letter, sharp, oct] = m;
+						notes.push({
+							duration: data.defaultDuration,
+							note: letter,
+							isSharp: !!sharp,
+							octave: parseInt(oct, 10),
+							dots: 0,
+							isRest: false
+						});
+					} else {
+						// Fallback to rest if parsing fails
+						notes.push({
+							duration: data.defaultDuration,
+							note: 'P',
+							isSharp: false,
+							octave: data.defaultOctave,
+							dots: 0,
+							isRest: true
+						});
+					}
+				} else {
+					notes.push({
+						duration: data.defaultDuration,
+						note: 'P',
+						isSharp: false,
+						octave: data.defaultOctave,
+						dots: 0,
+						isRest: true
+					});
+				}
 			}
-		} else {
-			document.body.style.paddingBottom = '3.5rem';
-		}
-		return () => {
-			document.body.style.paddingBottom = previous;
+			return notes;
 		};
-	}, [expanded, drawerHeightPx]);
+
+		const newNotes = buildNotes();
+		// Compare with existing to avoid loops
+		const old = data.notes;
+		const equal =
+			old.length === newNotes.length &&
+			old.every((n, i) => {
+				const m = newNotes[i];
+				return (
+					n.duration === m.duration &&
+					n.note === m.note &&
+					n.isSharp === m.isSharp &&
+					n.octave === m.octave &&
+					n.dots === m.dots &&
+					n.isRest === m.isRest
+				);
+			});
+		if (!equal) {
+			setFMFData({ ...data, notes: newNotes });
+		}
+	}, [grid, steps, pitches, data, setFMFData, gridRef]);
 
 	// Prevent default zoom gestures globally when sequencer is active
 	useEffect(() => {
@@ -112,18 +153,13 @@ export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
 		<>
 			<Controls
 				isPlaying={isPlaying}
-				bpm={bpm}
 				steps={steps}
-				expanded={expanded}
 				zoom={zoom}
 				loopStart={loopStart}
 				loopEnd={loopEnd}
 				onPlayPause={handlePlayPause}
 				onStop={stop}
-				onChangeBpm={setBpm}
 				onChangeSteps={setSteps}
-				onToggleExpanded={toggleExpanded}
-				onToggleFMF={toggleFMF}
 				onZoomIn={zoomIn}
 				onZoomOut={zoomOut}
 				onClearLoop={clearLoop}
@@ -136,14 +172,13 @@ export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
 				</div>
 			)}
 
-			<ProgressBar data={data} currentNoteIndex={currentStep} />
+			<ProgressBar />
 			<NotePlayer
 				grid={grid}
 				pitches={pitches}
 				cellSize={cellSize}
 				pitchLabelWidth={pitchLabelWidth}
 				steps={steps}
-				currentStep={currentStep}
 				timelineRef={timelineRef}
 				zoom={zoom}
 				toggleCell={toggleCell}
@@ -156,7 +191,6 @@ export const Sequencer: FC<Props> = ({ drawerHeightPx }) => {
 				handleStepMouseUp={handleStepMouseUp}
 				isStepInLoop={isStepInLoop}
 			/>
-			<GridPlayer currentNoteIndex={currentStep} setCurrentNoteIndex={setCurrentStep} />
 		</>
 	);
 };

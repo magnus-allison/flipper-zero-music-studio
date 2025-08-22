@@ -3,6 +3,8 @@ import Image from 'next/image';
 import localFont from 'next/font/local';
 import { cn } from '@/utils/cn';
 import { Button } from '../ui/Button';
+import { useFMFState } from '@/state/fmf';
+import { useDrawerStore } from '@/state/drawer';
 
 const flipperFont = localFont({
 	src: '../../public/fonts/haxrcorp-4089.otf',
@@ -12,18 +14,13 @@ const flipperFont = localFont({
 
 interface Props {
 	isPlaying: boolean;
-	bpm: number;
 	steps: number;
-	expanded: boolean;
 	zoom: number;
 	loopStart: number | null;
 	loopEnd: number | null;
 	onPlayPause: () => void;
 	onStop: () => void;
-	onChangeBpm: (bpm: number) => void;
 	onChangeSteps: (steps: number) => void;
-	onToggleExpanded: () => void;
-	onToggleFMF: () => void;
 	onZoomIn: () => void;
 	onZoomOut: () => void;
 	onClearLoop: () => void;
@@ -31,23 +28,26 @@ interface Props {
 
 export const Controls: FC<Props> = ({
 	isPlaying,
-	bpm,
 	steps,
-	expanded,
 	zoom,
 	loopStart,
 	loopEnd,
 	onPlayPause,
 	onStop,
-	onChangeBpm,
 	onChangeSteps,
-	onToggleExpanded,
-	onToggleFMF,
 	onZoomIn,
 	onZoomOut,
 	onClearLoop
 }) => {
 	const hasLoop = loopStart !== null && loopEnd !== null;
+	const { data } = useFMFState();
+	const { height, setHeight } = useDrawerStore();
+	if (!data) return null;
+
+	const changeBPM = (bpm: number) => {
+		if (isNaN(bpm)) return;
+		useFMFState.getState().setFMFData({ ...data, bpm });
+	};
 
 	return (
 		<div className={cn('flex items-center gap-3 mb-3 flex-wrap', flipperFont.className)}>
@@ -87,10 +87,10 @@ export const Controls: FC<Props> = ({
 				<span>BPM:</span>
 				<input
 					type='number'
-					value={bpm}
+					value={data.bpm}
 					min={20}
 					max={300}
-					onChange={(e) => onChangeBpm(Number(e.target.value) || 60)}
+					onChange={(e) => changeBPM(Number(e.target.value))}
 					className='flp-input w-20'
 				/>
 			</label>
@@ -117,20 +117,20 @@ export const Controls: FC<Props> = ({
 					+
 				</Button>
 			</div>
-			<Button onClick={onToggleFMF} className='px-3 py-1'>
+			{/* <Button onClick={onToggleFMF} className='px-3 py-1'>
 				.FMF
-			</Button>
+			</Button> */}
 			<Button
-				onClick={onToggleExpanded}
+				onClick={() => setHeight(height > 120 ? 120 : 800)}
 				className='flp-btn px-3 py-1 ml-auto'
 				icon={
 					<>
-						{!expanded && <Image src='/assets/arrow-up.svg' alt='' width={16} height={16} />}
-						{expanded && <Image src='/assets/arrow-down.svg' alt='' width={16} height={16} />}
+						{height >= 300 && <Image src='/assets/arrow-up.svg' alt='' width={16} height={16} />}
+						{height < 300 && <Image src='/assets/arrow-down.svg' alt='' width={16} height={16} />}
 					</>
 				}
 			>
-				{expanded ? 'Collapse' : 'Expand'}
+				{height > 300 ? 'Collapse' : 'Expand'}
 			</Button>
 		</div>
 	);

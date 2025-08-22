@@ -11,9 +11,9 @@ export default async function Home() {
 
 	return (
 		<div className='w-full'>
-			<div className='flex row'>
+			<div className='flex'>
 				<FileList files={files} />
-				<div className='flex flex-col'>
+				<div className='flex flex-col ml-auto items-end'>
 					<Flipper />
 				</div>
 			</div>

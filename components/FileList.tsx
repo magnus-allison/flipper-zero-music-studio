@@ -1,6 +1,6 @@
 'use client';
 import { Card } from '@/components/ui/Card';
-import { FC } from 'react';
+import { FC, use, useEffect } from 'react';
 import { Button } from './ui/Button';
 import Image from 'next/image';
 import { useFMFState } from '@/state/fmf';
@@ -12,6 +12,12 @@ interface Props {
 
 export const FileList: FC<Props> = ({ files }) => {
 	const { setFMFData } = useFMFState();
+
+	useEffect(() => {
+		loadFMF('Amazing_Grace.fmf').then((data) => {
+			setFMFData(data);
+		});
+	}, [setFMFData]);
 
 	return (
 		<Card>

@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { useFMFState } from '@/state/fmf';
 import { playNote, resumeAudio } from '@/utils/sound';
 
 export const useGridPlayback = (
 	pitches: string[],
 	gridRef: React.MutableRefObject<boolean[][]>,
-	bpm: number,
 	steps: number,
 	loopStart: number | null,
 	loopEnd: number | null
 ) => {
+	const { data } = useFMFState();
+	const bpm = data?.bpm || 120; // Default to 120 if not set
 	const [isPlaying, setIsPlaying] = useState(false);
-	const [currentStep, setCurrentStep] = useState(-1);
+	const { currentStep, setCurrentStep, setCurrentNotes } = useFMFState();
 	const intervalRef = useRef<number | null>(null);
 	const startingRef = useRef<boolean>(false);
 
@@ -22,13 +24,33 @@ export const useGridPlayback = (
 			if (intervalRef.current) return;
 			setIsPlaying(true);
 			const intervalMs = 60_000 / bpm / 2; // eighth-note steps
-			let step = currentStep >= 0 ? currentStep : loopStart !== null ? loopStart : 0;
+			// Decide the starting step respecting the loop range if present
+			let step: number;
+			if (loopStart !== null && loopEnd !== null) {
+				const cs = currentStep;
+				if (cs >= loopStart && cs <= loopEnd) {
+					step = cs;
+				} else {
+					step = loopStart; // start at loopStart when outside the loop
+				}
+			} else {
+				step = currentStep >= 0 ? currentStep : 0;
+			}
 			setCurrentStep(step);
 			intervalRef.current = window.setInterval(() => {
+				// Find a single active note for this step (monophonic)
+				let selectedNote: string | null = null;
 				for (let r = 0; r < gridRef.current.length; r++) {
 					if (gridRef.current[r][step]) {
-						playNote(pitches[r], 60 / bpm / 2);
+						selectedNote = pitches[r];
+						break; // choose the first found (highest pitch row)
 					}
+				}
+				if (selectedNote) {
+					playNote(selectedNote, 60 / bpm / 2);
+					setCurrentNotes([selectedNote]);
+				} else {
+					setCurrentNotes([]);
 				}
 				setCurrentStep(step);
 				if (loopStart !== null && loopEnd !== null) {
@@ -58,5 +80,5 @@ export const useGridPlayback = (
 
 	useEffect(() => () => pause(), []);
 
-	return { isPlaying, currentStep, setCurrentStep, start, pause, stop } as const;
+	return { isPlaying, start, pause, stop } as const;
 };

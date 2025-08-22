@@ -4,36 +4,40 @@ import { playNote } from '@/utils/sound';
 import { cn } from '@/utils/cn';
 import { useFMFState } from '@/state/fmf';
 
-interface Props {
-	currentNoteIndex: number;
-	setCurrentNoteIndex: (index: number) => void;
-}
-
-export const GridPlayer: FC<Props> = ({ currentNoteIndex, setCurrentNoteIndex }) => {
-	const { data } = useFMFState();
+export const GridPlayer: FC = () => {
+	const { data, currentStep, setCurrentStep } = useFMFState();
+	if (!data) return null;
 	const total = data.notes.length;
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-	// Smoothly scroll the current note into view when it changes
 	useEffect(() => {
-		if (currentNoteIndex < 0 || currentNoteIndex >= total) return;
+		if (currentStep < 0 || currentStep >= total) return;
 		const container = containerRef.current;
-		const el = itemRefs.current[currentNoteIndex];
+		const el = itemRefs.current[currentStep];
 		if (!container || !el) return;
-		const containerRect = container.getBoundingClientRect();
-		const elRect = el.getBoundingClientRect();
-		const offset = el.offsetLeft - container.offsetLeft;
-		// Center the item horizontally within the container
-		const target = offset - (containerRect.width - elRect.width) / 2;
-		container.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-	}, [currentNoteIndex, total]);
+		const containerWidth = container.clientWidth;
+
+		// Desired left-aligned position in scroll coordinates
+		const target = el.offsetLeft;
+
+		// Skip tiny scrolls to reduce jank
+		const EPS = 4; // px tolerance
+		if (Math.abs(container.scrollLeft - target) <= EPS) return;
+
+		const maxScroll = container.scrollWidth - containerWidth;
+		const clamped = Math.max(0, Math.min(maxScroll, target));
+		container.scrollTo({ left: clamped, behavior: 'smooth' });
+	}, [currentStep, total]);
 
 	return (
-		<div ref={containerRef} className='mt-2 overflow-x-auto'>
+		<div
+			ref={containerRef}
+			className='mt-2 overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar'
+		>
 			<div className='grid grid-flow-col auto-cols-max gap-2 min-w-max pr-1'>
 				{data.notes.map((note, index) => {
-					const isCurrent = currentNoteIndex === index && total > 0;
+					const isCurrent = currentStep === index && total > 0;
 					return (
 						<div
 							key={index}
@@ -41,7 +45,7 @@ export const GridPlayer: FC<Props> = ({ currentNoteIndex, setCurrentNoteIndex })
 								itemRefs.current[index] = el;
 							}}
 							className={cn(
-								'w-10 p-1 rounded border text-center cursor-pointer transition-all',
+								'px-1 rounded border text-center cursor-pointer transition-all snap-start',
 								isCurrent
 									? 'bg-flipper-orange text-black border-flipper-orange font-bold'
 									: note.isRest
@@ -49,7 +53,7 @@ export const GridPlayer: FC<Props> = ({ currentNoteIndex, setCurrentNoteIndex })
 									: 'bg-[#4F1900] border-flipper-orange/50 text-[#FF8200] hover:bg-[#FF8200]/20'
 							)}
 							onClick={() => {
-								setCurrentNoteIndex(index);
+								setCurrentStep(index);
 								if (!note.isRest) {
 									const noteName = `${note.note}${note.isSharp ? '#' : ''}${note.octave}`;
 									const noteDuration = calculateNoteDuration(note, data.bpm);
@@ -71,11 +75,11 @@ export const GridPlayer: FC<Props> = ({ currentNoteIndex, setCurrentNoteIndex })
 									</>
 								)}
 							</div>
-							{!note.isRest && (
+							{/* {!note.isRest && (
 								<div className='text-xs opacity-60'>
 									{Math.round(calculateNoteDuration(note, data.bpm) * 1000)}ms
 								</div>
-							)}
+							)} */}
 						</div>
 					);
 				})}

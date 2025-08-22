@@ -18,12 +18,10 @@ body {
 	user-select: none;
 }
 
-/* Allow text selection where needed */
-input,
-textarea,
-[contenteditable] {
-	-webkit-user-select: text;
-	-moz-user-select: text;
-	-ms-user-select: text;
-	user-select: text;
+.hide-scrollbar {
+	-ms-overflow-style: none; /* IE and old Edge */
+	scrollbar-width: none; /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+	display: none; /* Chrome, Safari and Opera */
 }

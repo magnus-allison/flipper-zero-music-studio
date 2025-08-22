@@ -49,7 +49,9 @@ export const useSequencerGrid = (data: FMFData | null) => {
 	// Populate grid from FMF notes when data changes
 	useEffect(() => {
 		const cols = steps;
-		const newGrid = Array.from({ length: pitches.length }, () => Array.from({ length: cols }, () => false));
+		const newGrid = Array.from({ length: pitches.length }, () =>
+			Array.from({ length: cols }, () => false)
+		);
 		if (data && data.notes && data.notes.length > 0) {
 			let stepIndex = 0;
 			for (const n of data.notes) {

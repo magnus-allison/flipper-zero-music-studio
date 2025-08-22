@@ -1,5 +1,6 @@
 import { type FC, type RefObject } from 'react';
 import { cn } from '@/utils/cn';
+import { useFMFState } from '@/state/fmf';
 
 interface Props {
 	timelineRef: RefObject<HTMLDivElement | null>;
@@ -8,7 +9,6 @@ interface Props {
 	zoom: number;
 	steps: number;
 	pitches: string[];
-	currentStep: number;
 	grid: boolean[][];
 	handleTouchStart: (e: React.TouchEvent) => void;
 	handleTouchMove: (e: React.TouchEvent) => void;
@@ -28,7 +28,6 @@ export const NotePlayer: FC<Props> = ({
 	zoom,
 	steps,
 	pitches,
-	currentStep,
 	grid,
 	handleTouchStart,
 	handleTouchMove,
@@ -40,10 +39,11 @@ export const NotePlayer: FC<Props> = ({
 	isStepInLoop,
 	toggleCell
 }) => {
+	const { currentStep, setCurrentStep } = useFMFState();
 	return (
 		<div
 			ref={timelineRef}
-			className='relative bg-[#0C0400] rounded-md overflow-auto flex-1 min-h-0 w-full border-[#FF8200] border-3'
+			className='relative bg-[#0C0400] rounded-md overflow-auto flex-1 min-h-0 w-full border-flipper-orange border-3'
 			onTouchStart={handleTouchStart}
 			onTouchMove={handleTouchMove}
 			onTouchEnd={handleTouchEnd}
@@ -67,6 +67,12 @@ export const NotePlayer: FC<Props> = ({
 								onMouseDown={(e) => handleStepMouseDown(c, e)}
 								onMouseEnter={() => handleStepMouseEnter(c)}
 								onMouseUp={handleStepMouseUp}
+								onClick={() => setCurrentStep(c)}
+								role='button'
+								tabIndex={0}
+								onKeyDown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') setCurrentStep(c);
+								}}
 								className={cn(
 									'flex items-center justify-center cursor-pointer select-none border-[#2C1200] text-white/60',
 									isStepInLoop(c) && 'bg-yellow-400/80 text-black font-bold',

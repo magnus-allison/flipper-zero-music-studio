@@ -4,6 +4,8 @@
 let audioContext: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let analyserNode: AnalyserNode | null = null;
+let activeOscillator: OscillatorNode | null = null;
+let activeGain: GainNode | null = null;
 
 const getAudioContext = () => {
 	if (typeof window === 'undefined') return null;
@@ -96,6 +98,14 @@ export const playNote = (note: string, duration: number = 0.5) => {
 	}
 
 	try {
+		// Stop any currently playing oscillator to enforce monophony
+		if (activeOscillator) {
+			try {
+				activeOscillator.stop(context.currentTime);
+			} catch {}
+			activeOscillator = null;
+		}
+
 		const oscillator = context.createOscillator();
 		const gainNode = context.createGain();
 		const master = getMasterGain();
@@ -116,6 +126,16 @@ export const playNote = (note: string, duration: number = 0.5) => {
 
 		oscillator.start(context.currentTime);
 		oscillator.stop(context.currentTime + duration);
+
+		// Track as active so the next note can stop it
+		activeOscillator = oscillator;
+		activeGain = gainNode;
+		oscillator.onended = () => {
+			if (activeOscillator === oscillator) {
+				activeOscillator = null;
+				activeGain = null;
+			}
+		};
 	} catch (error) {
 		console.error('Error playing note:', error);
 	}
