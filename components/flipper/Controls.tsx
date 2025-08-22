@@ -12,7 +12,6 @@ export const Controls: FC<Props> = ({ mode, onChange }) => {
 		<div className='flex gap-2 mb-4'>
 			<Button onClick={() => onChange('Piano')}>Piano</Button>
 			<Button onClick={() => onChange('Visualizer')}>Visualizer</Button>
-			<Button onClick={() => onChange('Bubbles')}>Bubbles</Button>
 		</div>
 	);
 };

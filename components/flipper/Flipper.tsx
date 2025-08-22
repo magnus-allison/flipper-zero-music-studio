@@ -11,7 +11,7 @@ interface Props {}
 
 const size = 600;
 
-export type FlipperScreen = 'Piano' | 'Visualizer' | 'Bubbles';
+export type FlipperScreen = 'Piano' | 'Visualizer';
 
 export const Flipper: FC<Props> = () => {
 	const { data } = useFMFState();
