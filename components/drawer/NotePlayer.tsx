@@ -43,7 +43,7 @@ export const NotePlayer: FC<Props> = ({
 	return (
 		<div
 			ref={timelineRef}
-			className='relative bg-[#0C0400] rounded-md overflow-auto flex-1 min-h-0 w-full border-flipper-orange border-3'
+			className='relative bg-[#0C0400] rounded-md overflow-auto flex-1 min-h-0 w-full border-flipper-dark-orange border-2'
 			onTouchStart={handleTouchStart}
 			onTouchMove={handleTouchMove}
 			onTouchEnd={handleTouchEnd}

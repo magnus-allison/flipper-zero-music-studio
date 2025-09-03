@@ -12,15 +12,11 @@ export const Drawer: FC = () => {
 
 	return (
 		<Card
-			className='fixed inset-x-4 bottom-0 overflow-hidden z-40 border-b-0 max-h-[90vh] rounded-b-none'
+			className='fixed inset-x-4 bottom-0 overflow-hidden z-40 border-b-0 max-h-[90vh] rounded-b-none h-0 backdrop-blur-sm bg-black/50'
 			style={{ height: `${height}px` }}
 		>
 			<ResizeHandle />
-			{data && (
-				<>
-					<Sequencer />
-				</>
-			)}
+			{data && <Sequencer />}
 		</Card>
 	);
 };

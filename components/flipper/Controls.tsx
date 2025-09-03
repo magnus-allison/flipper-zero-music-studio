@@ -9,7 +9,7 @@ interface Props {
 
 export const Controls: FC<Props> = ({ mode, onChange }) => {
 	return (
-		<div className='flex gap-2 mb-4'>
+		<div className='flex gap-2 mb-2'>
 			<MiniButton onClick={() => onChange('Piano')} selected={mode === 'Piano'}>
 				Piano
 			</MiniButton>

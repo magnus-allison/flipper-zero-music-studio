@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFMFState } from '@/state/fmf';
 import { playNote, resumeAudio } from '@/utils/sound';
 import { calculateNoteDuration } from '@/utils/fmf';
@@ -10,9 +10,7 @@ export const useGridPlayback = (
 	loopStart: number | null,
 	loopEnd: number | null
 ) => {
-	const { data } = useFMFState();
-	const bpm = data?.bpm || 120; // Default to 120 if not set
-	const [isPlaying, setIsPlaying] = useState(false);
+	const { data, isPlaying, setIsPlaying } = useFMFState();
 	const { currentStep, setCurrentStep, setCurrentNotes } = useFMFState();
 	const timeoutRef = useRef<number | null>(null);
 	const startingRef = useRef<boolean>(false);

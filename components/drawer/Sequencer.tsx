@@ -44,87 +44,6 @@ export const Sequencer: FC = () => {
 	const cellSize = Math.round(28 * zoom);
 	const pitchLabelWidth = Math.max(80, 80 * zoom);
 
-	// None - handled in hooks
-
-	// DISABLE grid-to-FMF derivation to prevent overwriting parsed notes
-	// useEffect(() => {
-	// 	if (!data || !gridReady) return;
-	// 	// Build notes: one column -> one note/rest (first active row wins)
-	// 	const buildNotes = () => {
-	// 		const notes = [] as FMFNote[];
-	// 		for (let c = 0; c < steps; c++) {
-	// 			let chosen: string | null = null;
-	// 			for (let r = 0; r < pitches.length; r++) {
-	// 				if (gridRef.current[r] && gridRef.current[r][c]) {
-	// 					chosen = pitches[r];
-	// 					break;
-	// 				}
-	// 			}
-	// 			const prev = data.notes[c];
-	// 			if (chosen) {
-	// 				// chosen like "C#4" or "A4"
-	// 				const m = chosen.match(/^([A-G])(#)?(\d+)$/);
-	// 				if (m) {
-	// 					const [, letter, sharp, oct] = m;
-	// 					notes.push({
-	// 						duration: prev?.duration ?? data.duration,
-	// 						note: letter,
-	// 						isSharp: !!sharp,
-	// 						octave: parseInt(oct, 10),
-	// 						dots: prev?.dots ?? 0,
-	// 						isRest: false
-	// 					});
-	// 				} else {
-	// 					// Fallback to rest if parsing fails
-	// 					notes.push({
-	// 						duration: prev?.duration ?? data.duration,
-	// 						note: 'P',
-	// 						isSharp: false,
-	// 						octave: data.octave,
-	// 						dots: prev?.dots ?? 0,
-	// 						isRest: true
-	// 					});
-	// 				}
-	// 			} else {
-	// 				// No cell active in this column: keep previous parsed note if present; otherwise rest
-	// 				if (prev) {
-	// 					notes.push({ ...prev });
-	// 				} else {
-	// 					notes.push({
-	// 						duration: data.duration,
-	// 						note: 'P',
-	// 						isSharp: false,
-	// 						octave: data.octave,
-	// 						dots: 0,
-	// 						isRest: true
-	// 					});
-	// 				}
-	// 			}
-	// 		}
-	// 		return notes;
-	// 	};
-
-	// 	const newNotes = buildNotes();
-	// 	// Compare with existing to avoid loops
-	// 	const old = data.notes;
-	// 	const equal =
-	// 		old.length === newNotes.length &&
-	// 		old.every((n, i) => {
-	// 			const m = newNotes[i];
-	// 			return (
-	// 				n.duration === m.duration &&
-	// 				n.note === m.note &&
-	// 				n.isSharp === m.isSharp &&
-	// 				n.octave === m.octave &&
-	// 				n.dots === m.dots &&
-	// 				n.isRest === m.isRest
-	// 			);
-	// 		});
-	// 	if (!equal) {
-	// 		setFMFData({ ...data, notes: newNotes });
-	// 	}
-	// }, [grid, steps, pitches, data, setFMFData, gridRef, gridReady]);
-
 	// Prevent default zoom gestures globally when sequencer is active
 	useEffect(() => {
 		const preventZoom = (e: TouchEvent) => {
@@ -150,11 +69,7 @@ export const Sequencer: FC = () => {
 		};
 	}, []);
 
-	if (!data) {
-		return (
-			<div className='flex items-center justify-center h-full text-gray-500'>Loading FMF data...</div>
-		);
-	}
+	if (!data) return null;
 
 	return (
 		<>

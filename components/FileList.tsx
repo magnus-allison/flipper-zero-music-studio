@@ -13,12 +13,6 @@ interface Props {
 export const FileList: FC<Props> = ({ files }) => {
 	const { setFMFData } = useFMFState();
 
-	useEffect(() => {
-		loadFMF('Airwolf.fmf').then((data) => {
-			setFMFData(data);
-		});
-	}, [setFMFData]);
-
 	return (
 		<Card className='z-[100] relative'>
 			<ul className='flex flex-col gap-2'>

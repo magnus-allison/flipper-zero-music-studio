@@ -15,7 +15,7 @@ export const useDrawerStore = create<DrawerState>()(
 			showFMF: false,
 			setShowFMF: (show) => set({ showFMF: show }),
 
-			height: 430,
+			height: 420,
 			setHeight: (height) => set({ height })
 		}),
 		{

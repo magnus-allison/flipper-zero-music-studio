@@ -10,6 +10,9 @@ interface FMFState {
 
 	currentNotes: string[];
 	setCurrentNotes: (notes: string[]) => void;
+
+	isPlaying: boolean;
+	setIsPlaying: (isPlaying: boolean) => void;
 }
 
 export const useFMFState = create<FMFState>((set) => ({
@@ -20,5 +23,8 @@ export const useFMFState = create<FMFState>((set) => ({
 	setCurrentStep: (newStep) => set({ currentStep: newStep }),
 
 	currentNotes: [],
-	setCurrentNotes: (notes) => set({ currentNotes: notes })
+	setCurrentNotes: (notes) => set({ currentNotes: notes }),
+
+	isPlaying: false,
+	setIsPlaying: (isPlaying) => set({ isPlaying })
 }));

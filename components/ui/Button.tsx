@@ -17,15 +17,7 @@ export const Button: FC<Props> = ({ children, icon, className, ...props }) => (
 			className
 		)}
 	>
-		{icon && (
-			<span
-				className='inline-flex items-center filter brightness-0
-			fill-amber-400
-		'
-			>
-				{icon}
-			</span>
-		)}
+		{icon && <span className='inline-flex items-center'>{icon}</span>}
 		{children}
 	</button>
 );

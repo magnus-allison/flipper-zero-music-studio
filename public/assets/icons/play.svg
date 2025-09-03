@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -0.5 1024 1024" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -0.5 1024 1024" shape-rendering="crispEdges" color='#FF0'>
 <path stroke="currentColor" d="M234 42h1M234 981h1" />
 <path stroke="currentColor" d="M235 42h212M618 810h1M234 896h1M235 981h212" />
 <path stroke="currentColor" d="M447 42h1M234 121h1M234 122h1M234 123h1M234 124h1M234 125h1M234 126h1M234 127h1M234 897h1M234 898h1M234 899h1M234 900h1M234 901h1M234 902h1" />

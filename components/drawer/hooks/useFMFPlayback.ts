@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { FMFData, FMFNote } from '@/utils/fmf';
 import { calculateNoteDuration } from '@/utils/fmf';
 import { playNote, resumeAudio } from '@/utils/sound';
+import { useFMFState } from '@/state/fmf';
 
 export const useFMFPlayback = (data: FMFData, bpm: number) => {
-	const [isPlaying, setIsPlaying] = useState(false);
+	const { isPlaying, setIsPlaying } = useFMFState();
 	const [currentNoteIndex, setCurrentNoteIndex] = useState(-1);
 	const timeoutRef = useRef<number | null>(null);
 	const startingRef = useRef<boolean>(false);
