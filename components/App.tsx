@@ -19,13 +19,49 @@ export type ActiveView = 'Studio' | 'Library' | 'Help' | 'Convert';
 export const App: FC<Props> = ({ files }) => {
 	const [activeView, setActiveView] = useState<ActiveView>('Studio');
 
-	const { setFMFData, isPlaying } = useFMFState();
+	const { setFMFData, isPlaying, playbackControls, currentStep } = useFMFState();
 
 	useEffect(() => {
 		loadFMF('Airwolf.fmf').then((data) => {
 			setFMFData(data);
 		});
 	}, [setFMFData]);
+
+	useEffect(() => {
+		console.log('App - currentStep changed to:', currentStep);
+	}, [currentStep]);
+
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			// Only trigger if space is pressed and not focused on an input/textarea
+			if (
+				event.code === 'Space' &&
+				event.target instanceof HTMLElement &&
+				!['INPUT', 'TEXTAREA'].includes(event.target.tagName)
+			) {
+				event.preventDefault(); // Prevent page scroll
+
+				console.log('Space key pressed - isPlaying:', isPlaying, 'currentStep:', currentStep);
+
+				// Use the actual playback controls if available
+				if (playbackControls.start && playbackControls.pause) {
+					if (isPlaying) {
+						console.log('Space pressed - calling pause()');
+						playbackControls.pause();
+					} else {
+						console.log('Space pressed - calling start()');
+						playbackControls.start();
+					}
+				}
+			}
+		};
+
+		document.addEventListener('keydown', handleKeyDown);
+
+		return () => {
+			document.removeEventListener('keydown', handleKeyDown);
+		};
+	}, [isPlaying, playbackControls]);
 
 	return (
 		<div className='w-full h-full bg-geometric-pattern'>
@@ -37,13 +73,10 @@ export const App: FC<Props> = ({ files }) => {
 					<div
 						className={cn(
 							'w-full rounded-2xl',
-							// !isPlaying && 'bg-gradient-to-r from-transparent to-flipper-orange/12'
-							// isPlaying && 'bg-radial from-flipper-orange/8 to-transparent'
 							isPlaying && 'bg-radial-[at_right] from-flipper-orange/8 to-transparent'
 						)}
 					>
 						<div className='flex'>
-							{/* <Menu files={files} /> */}
 							<div className='flex flex-col ml-auto items-end'>
 								<Flipper />
 							</div>

@@ -11,11 +11,14 @@ export const useGridPlayback = (
 	loopEnd: number | null
 ) => {
 	const { data, isPlaying, setIsPlaying } = useFMFState();
-	const { currentStep, setCurrentStep, setCurrentNotes } = useFMFState();
+	const { setCurrentNotes } = useFMFState();
 	const timeoutRef = useRef<number | null>(null);
 	const startingRef = useRef<boolean>(false);
 
 	const start = async () => {
+		// Read currentStep fresh from the state instead of capturing it in closure
+		const currentStep = useFMFState.getState().currentStep;
+		console.log('start() called - currentStep:', currentStep, 'isPlaying:', isPlaying);
 		if (startingRef.current || timeoutRef.current) return;
 		startingRef.current = true;
 		try {
@@ -32,9 +35,18 @@ export const useGridPlayback = (
 					step = loopStart; // start at loopStart when outside the loop
 				}
 			} else {
-				step = currentStep >= 0 ? currentStep : 0;
+				// When resuming (currentStep >= 0), start from the next step
+				// When starting fresh (currentStep < 0), start from 0
+				if (currentStep >= 0) {
+					// Resume: start from the next step after where we paused
+					step = (currentStep + 1) % (data?.notes?.length || 1);
+				} else {
+					// Start fresh: begin from the beginning
+					step = 0;
+				}
+				console.log('Starting playback - currentStep:', currentStep, 'starting at step:', step);
 			}
-			setCurrentStep(step);
+			useFMFState.getState().setCurrentStep(step);
 			const tick = () => {
 				if (!data || !data.notes || data.notes.length === 0) return;
 				// Use FMF data for pitch/rest and duration per step
@@ -47,14 +59,17 @@ export const useGridPlayback = (
 				} else {
 					setCurrentNotes([]);
 				}
-				setCurrentStep(step);
+				useFMFState.getState().setCurrentStep(step);
 
 				// Compute next step respecting loop bounds
 				if (loopStart !== null && loopEnd !== null) {
 					step = step >= loopEnd ? loopStart : step + 1;
 				} else {
-					step = (step + 1) % steps;
+					// Use the actual FMF data length instead of the steps parameter
+					const totalSteps = data.notes.length;
+					step = (step + 1) % totalSteps;
 				}
+				console.log('After playing note, currentStep set to:', step - 1, 'next step will be:', step);
 
 				// Schedule next tick with this step's duration
 				timeoutRef.current = window.setTimeout(tick, Math.max(1, Math.round(delaySec * 1000)));
@@ -67,6 +82,8 @@ export const useGridPlayback = (
 	};
 
 	const pause = () => {
+		const currentStep = useFMFState.getState().currentStep;
+		console.log('Pausing at currentStep:', currentStep);
 		setIsPlaying(false);
 		startingRef.current = false;
 		if (timeoutRef.current) {
@@ -77,7 +94,7 @@ export const useGridPlayback = (
 
 	const stop = () => {
 		pause();
-		setCurrentStep(-1);
+		useFMFState.getState().setCurrentStep(-1);
 		setCurrentNotes([]);
 	};
 

@@ -12,7 +12,7 @@ import { useGridPlayback } from './hooks/useGridPlayback';
 import { useFMFState } from '@/state/fmf';
 
 export const Sequencer: FC = () => {
-	const { data, setFMFData } = useFMFState();
+	const { data, setFMFData, setPlaybackControls } = useFMFState();
 	console.log('Sequencer render with data:', data);
 	const [showFMF, setShowFMF] = useState(false);
 	// Placeholder ref kept for API compatibility; not used directly here
@@ -32,6 +32,14 @@ export const Sequencer: FC = () => {
 		useZoom(1);
 	const { isPlaying, start, pause, stop } = useGridPlayback(pitches, gridRef, steps, loopStart, loopEnd);
 	const { currentStep } = useFMFState();
+
+	console.log('Sequencer - currentStep from state:', currentStep, 'isPlaying:', isPlaying);
+
+	// Register playback controls with global state
+	useEffect(() => {
+		console.log('Registering new playback controls');
+		setPlaybackControls({ start, pause, stop });
+	}, [setPlaybackControls]); // Remove start, pause, stop from dependencies to prevent infinite loop
 
 	const handlePlayPause = () => {
 		if (isPlaying) pause();
