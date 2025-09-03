@@ -32,9 +32,16 @@ export const App: FC<Props> = ({ files }) => {
 			{/* <Menu files={files} /> */}
 			<Header activeView={activeView} setActiveView={setActiveView} />
 
-			<div className={cn('p-4', isPlaying && 'bg-red-400')}>
+			<div className={cn('p-4')}>
 				{activeView === 'Studio' && (
-					<div className='w-full'>
+					<div
+						className={cn(
+							'w-full rounded-2xl',
+							// !isPlaying && 'bg-gradient-to-r from-transparent to-flipper-orange/12'
+							// isPlaying && 'bg-radial from-flipper-orange/8 to-transparent'
+							isPlaying && 'bg-radial-[at_right] from-flipper-orange/8 to-transparent'
+						)}
+					>
 						<div className='flex'>
 							{/* <Menu files={files} /> */}
 							<div className='flex flex-col ml-auto items-end'>
