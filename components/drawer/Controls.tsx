@@ -54,7 +54,6 @@ export const Controls: FC<Props> = ({
 
 	return (
 		<div className={cn('flex items-center gap-3 mb-3 flex-wrap', flipperFontClass)}>
-			<img src='/assets/icons/play.svg' alt='' width={16} height={16} className='color:red' />
 			<Button
 				onClick={onPlayPause}
 				icon={
