@@ -9,6 +9,7 @@ import { Convert } from './convert/Convert';
 import { useFMFState } from '@/state/fmf';
 import { loadFMF } from '@/app/actions/loadFMF';
 import { cn } from '@/utils/cn';
+import { useDrawerStore } from '@/state/drawer';
 
 interface Props {
 	files: string[];
@@ -19,17 +20,14 @@ export type ActiveView = 'Studio' | 'Library' | 'Help' | 'Convert';
 export const App: FC<Props> = ({ files }) => {
 	const [activeView, setActiveView] = useState<ActiveView>('Studio');
 
-	const { setFMFData, isPlaying, playbackControls, currentStep } = useFMFState();
+	const { setFMFData, isPlaying, playbackControls } = useFMFState();
+	const { height: drawerHeight } = useDrawerStore();
 
 	useEffect(() => {
 		loadFMF('Airwolf.fmf').then((data) => {
 			setFMFData(data);
 		});
 	}, [setFMFData]);
-
-	useEffect(() => {
-		console.log('App - currentStep changed to:', currentStep);
-	}, [currentStep]);
 
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
@@ -41,15 +39,11 @@ export const App: FC<Props> = ({ files }) => {
 			) {
 				event.preventDefault(); // Prevent page scroll
 
-				console.log('Space key pressed - isPlaying:', isPlaying, 'currentStep:', currentStep);
-
 				// Use the actual playback controls if available
 				if (playbackControls.start && playbackControls.pause) {
 					if (isPlaying) {
-						console.log('Space pressed - calling pause()');
 						playbackControls.pause();
 					} else {
-						console.log('Space pressed - calling start()');
 						playbackControls.start();
 					}
 				}
@@ -64,30 +58,49 @@ export const App: FC<Props> = ({ files }) => {
 	}, [isPlaying, playbackControls]);
 
 	return (
-		<div className='w-full h-full bg-geometric-pattern'>
-			{/* <Menu files={files} /> */}
-			<Header activeView={activeView} setActiveView={setActiveView} />
+		<div className='w-full h-screen overflow-hidden bg-geometric-pattern text-slate-100'>
+			<Header activeView={activeView} setActiveView={setActiveView} files={files} />
 
-			<div className={cn('p-4')}>
+			<main
+				className='mx-auto max-w-6xl p-4 sm:p-6 space-y-6 overflow-auto'
+				style={{
+					height: 'calc(100vh - 72px)',
+					paddingBottom: activeView === 'Studio' ? drawerHeight + 32 : 24
+				}}
+			>
 				{activeView === 'Studio' && (
-					<div
-						className={cn(
-							'w-full rounded-2xl',
-							isPlaying && 'bg-radial-[at_right] from-flipper-orange/8 to-transparent'
-						)}
-					>
-						<div className='flex'>
-							<div className='flex flex-col ml-auto items-end'>
-								<Flipper />
+					<>
+						<section
+							className={cn(
+								'w-full rounded-2xl border border-flipper-dark-orange/40 bg-[#0b0603]/80 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-sm',
+								isPlaying && 'bg-radial-[at_right] from-flipper-orange/8 to-transparent'
+							)}
+						>
+							<div className='flex flex-col gap-6 p-4 sm:p-6'>
+								<div className='flex justify-end'>
+									<Flipper />
+								</div>
 							</div>
-						</div>
+						</section>
 						<Drawer />
-					</div>
+					</>
 				)}
-				{activeView === 'Library' && <Library />}
-				{activeView === 'Convert' && <Convert />}
-				{activeView === 'Help' && <Help />}
-			</div>
+				{activeView === 'Library' && (
+					<section className='rounded-2xl border border-flipper-dark-orange/40 bg-[#0b0603]/80 p-4 sm:p-6 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-sm'>
+						<Library />
+					</section>
+				)}
+				{activeView === 'Convert' && (
+					<section className='rounded-2xl border border-flipper-dark-orange/40 bg-[#0b0603]/80 p-4 sm:p-6 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-sm'>
+						<Convert />
+					</section>
+				)}
+				{activeView === 'Help' && (
+					<section className='rounded-2xl border border-flipper-dark-orange/40 bg-[#0b0603]/80 p-4 sm:p-6 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-sm'>
+						<Help />
+					</section>
+				)}
+			</main>
 		</div>
 	);
 };

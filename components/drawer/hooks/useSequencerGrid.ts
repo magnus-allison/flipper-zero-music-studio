@@ -45,11 +45,18 @@ export const useSequencerGrid = (data: FMFData | null) => {
 		return result;
 	}, [data]);
 
-	const [steps, setSteps] = useState<number>(16);
+	const [steps, setSteps] = useState<number>(() => {
+		// Initialize to actual note count if data is available
+		if (data && data.notes && data.notes.length > 0) {
+			return Math.max(16, data.notes.length);
+		}
+		return 16;
+	});
 
-	const [grid, setGrid] = useState<boolean[][]>(() =>
-		Array.from({ length: pitches.length }, () => Array.from({ length: 16 }, () => false))
-	);
+	const [grid, setGrid] = useState<boolean[][]>(() => {
+		const cols = data && data.notes ? Math.max(16, data.notes.length) : 16;
+		return Array.from({ length: pitches.length }, () => Array.from({ length: cols }, () => false));
+	});
 
 	const [gridReady, setGridReady] = useState<boolean>(false);
 
@@ -86,7 +93,8 @@ export const useSequencerGrid = (data: FMFData | null) => {
 						newGrid[row][stepIndex] = true;
 					}
 				}
-				stepIndex = (stepIndex + 1) % cols;
+				stepIndex++;
+				if (stepIndex >= cols) break; // Stop if we've filled the grid
 			}
 		}
 		setGrid(newGrid);

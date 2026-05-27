@@ -1,15 +1,14 @@
 'use client';
-import { type FC, useEffect, useState } from 'react';
-import { FileList } from './FileList';
-import { FMFData } from '@/utils/fmf';
+import { type FC, useState } from 'react';
 import { cn } from '@/utils/cn';
 
 interface Props {
-	files: string[];
+	files?: string[];
 }
 
-export const Menu: FC<Props> = ({ files }) => {
+export const Menu: FC<Props> = ({ files = [] }) => {
 	const [isOpen, setIsOpen] = useState(false);
+	const fileCount = files.length;
 
 	return (
 		<>
@@ -17,6 +16,7 @@ export const Menu: FC<Props> = ({ files }) => {
 			<button
 				onClick={() => setIsOpen(!isOpen)}
 				className='p-0 bg-black transition-colors duration-200 rounded'
+				aria-label={`Toggle file menu (${fileCount} ${fileCount === 1 ? 'file' : 'files'})`}
 			>
 				<div className='w-5 h-5 flex flex-col justify-center items-center'>
 					<span
@@ -45,6 +45,3 @@ export const Menu: FC<Props> = ({ files }) => {
 		</>
 	);
 };
-function setFMFData(data: FMFData) {
-	throw new Error('Function not implemented.');
-}

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFMFState } from '@/state/fmf';
 import { playNote, resumeAudio } from '@/utils/sound';
-import { calculateNoteDuration } from '@/utils/fmf';
+import { calculateNoteDuration, type FMFNote } from '@/utils/fmf';
 
 export const useGridPlayback = (
 	pitches: string[],
@@ -18,7 +18,6 @@ export const useGridPlayback = (
 	const start = async () => {
 		// Read currentStep fresh from the state instead of capturing it in closure
 		const currentStep = useFMFState.getState().currentStep;
-		console.log('start() called - currentStep:', currentStep, 'isPlaying:', isPlaying);
 		if (startingRef.current || timeoutRef.current) return;
 		startingRef.current = true;
 		try {
@@ -44,16 +43,60 @@ export const useGridPlayback = (
 					// Start fresh: begin from the beginning
 					step = 0;
 				}
-				console.log('Starting playback - currentStep:', currentStep, 'starting at step:', step);
+				// starting at computed step
 			}
 			useFMFState.getState().setCurrentStep(step);
 			const tick = () => {
-				if (!data || !data.notes || data.notes.length === 0) return;
-				// Use FMF data for pitch/rest and duration per step
-				const note = data.notes[step % data.notes.length];
-				const delaySec = calculateNoteDuration(note, data.bpm);
-				if (!note.isRest) {
-					const noteName = `${note.note}${note.isSharp ? '#' : ''}${note.octave}`;
+				if (!data) return;
+				if (!Number.isFinite(steps) || steps <= 0) return;
+
+				// Determine active note from the editable grid for this step
+				let activeRow = -1;
+				const rows = gridRef.current || [];
+				for (let r = 0; r < rows.length; r++) {
+					if (rows[r] && rows[r][step]) {
+						activeRow = r;
+						break;
+					}
+				}
+
+				// Base timing from original FMF data at this step (preserve rhythm)
+				const base =
+					data.notes && data.notes.length > 0
+						? data.notes[step % data.notes.length]
+						: ({ duration: data.duration ?? 4, dots: 0 } as Partial<FMFNote>);
+
+				// Build a synthetic FMFNote using grid pitch/rest but base duration/dots
+				let synth: FMFNote;
+				if (activeRow >= 0) {
+					// Parse pitch from provided pitches list (e.g., "C#5")
+					const pitch = pitches[activeRow] || `C${data.octave ?? 4}`;
+					const m = pitch.match(/^([A-G])(#)?(\d+)$/);
+					const letter = (m?.[1] as string) || 'C';
+					const sharp = !!m?.[2];
+					const octave = m?.[3] ? parseInt(m[3], 10) : data.octave ?? 4;
+					synth = {
+						duration: (base as FMFNote).duration ?? data.duration ?? 4,
+						note: letter,
+						isSharp: sharp,
+						octave,
+						dots: (base as FMFNote).dots ?? 0,
+						isRest: false
+					};
+				} else {
+					synth = {
+						duration: (base as FMFNote).duration ?? data.duration ?? 4,
+						note: 'P',
+						isSharp: false,
+						octave: data.octave ?? 4,
+						dots: (base as FMFNote).dots ?? 0,
+						isRest: true
+					};
+				}
+
+				const delaySec = calculateNoteDuration(synth, data.bpm);
+				if (!synth.isRest) {
+					const noteName = `${synth.note}${synth.isSharp ? '#' : ''}${synth.octave}`;
 					playNote(noteName, delaySec);
 					setCurrentNotes([noteName]);
 				} else {
@@ -61,15 +104,12 @@ export const useGridPlayback = (
 				}
 				useFMFState.getState().setCurrentStep(step);
 
-				// Compute next step respecting loop bounds
+				// Compute next step respecting loop bounds (use grid steps)
 				if (loopStart !== null && loopEnd !== null) {
 					step = step >= loopEnd ? loopStart : step + 1;
 				} else {
-					// Use the actual FMF data length instead of the steps parameter
-					const totalSteps = data.notes.length;
-					step = (step + 1) % totalSteps;
+					step = (step + 1) % steps;
 				}
-				console.log('After playing note, currentStep set to:', step - 1, 'next step will be:', step);
 
 				// Schedule next tick with this step's duration
 				timeoutRef.current = window.setTimeout(tick, Math.max(1, Math.round(delaySec * 1000)));
@@ -82,8 +122,6 @@ export const useGridPlayback = (
 	};
 
 	const pause = () => {
-		const currentStep = useFMFState.getState().currentStep;
-		console.log('Pausing at currentStep:', currentStep);
 		setIsPlaying(false);
 		startingRef.current = false;
 		if (timeoutRef.current) {

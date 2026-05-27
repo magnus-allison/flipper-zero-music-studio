@@ -13,7 +13,6 @@ import { useFMFState } from '@/state/fmf';
 
 export const Sequencer: FC = () => {
 	const { data, setFMFData, setPlaybackControls } = useFMFState();
-	console.log('Sequencer render with data:', data);
 	const [showFMF, setShowFMF] = useState(false);
 	// Placeholder ref kept for API compatibility; not used directly here
 	const timelineRef = { current: null as HTMLDivElement | null };
@@ -33,13 +32,10 @@ export const Sequencer: FC = () => {
 	const { isPlaying, start, pause, stop } = useGridPlayback(pitches, gridRef, steps, loopStart, loopEnd);
 	const { currentStep } = useFMFState();
 
-	console.log('Sequencer - currentStep from state:', currentStep, 'isPlaying:', isPlaying);
-
 	// Register playback controls with global state
 	useEffect(() => {
-		console.log('Registering new playback controls');
 		setPlaybackControls({ start, pause, stop });
-	}, [setPlaybackControls]); // Remove start, pause, stop from dependencies to prevent infinite loop
+	}, [setPlaybackControls]); // keep stable to avoid loops
 
 	const handlePlayPause = () => {
 		if (isPlaying) pause();
@@ -49,8 +45,8 @@ export const Sequencer: FC = () => {
 	const toggleFMF = () => setShowFMF((v) => !v);
 
 	// Calculate dynamic cell size based on zoom
-	const cellSize = Math.round(28 * zoom);
-	const pitchLabelWidth = Math.max(80, 80 * zoom);
+	const cellSize = Math.round(20 * zoom);
+	const pitchLabelWidth = Math.max(60, 60 * zoom);
 
 	// Prevent default zoom gestures globally when sequencer is active
 	useEffect(() => {
