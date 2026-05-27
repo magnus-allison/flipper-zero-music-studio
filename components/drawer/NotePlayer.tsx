@@ -60,7 +60,10 @@ export const NotePlayer: FC<Props> = ({
 						className='text-flipper-orange/40 text-xs px-2 py-1 flex items-center uppercase border-b border-flipper-dark-orange/20'
 						style={{ height: `${Math.round(22 * zoom)}px` }}
 					></div>
-					<div className='grid border-b border-flipper-dark-orange/20' style={{ gridTemplateColumns: `repeat(${steps}, ${cellSize}px)` }}>
+					<div
+						className='grid border-b border-flipper-dark-orange/20'
+						style={{ gridTemplateColumns: `repeat(${steps}, ${cellSize}px)` }}
+					>
 						{Array.from({ length: steps }).map((_, c) => (
 							<div
 								key={c}
@@ -77,8 +80,7 @@ export const NotePlayer: FC<Props> = ({
 									'flex items-center justify-center cursor-pointer select-none text-flipper-orange/50 font-mono tabular-nums transition-colors',
 									isStepInLoop(c) && 'bg-yellow-500/20 text-yellow-400/80',
 									!isStepInLoop(c) && 'hover:bg-flipper-dark-orange/20',
-									currentStep === c &&
-										'bg-flipper-orange text-black font-medium'
+									currentStep === c && 'bg-flipper-orange text-black font-medium'
 								)}
 								style={{
 									width: `${cellSize}px`,
@@ -133,9 +135,11 @@ export const NotePlayer: FC<Props> = ({
 												// Hover state (only when no note)
 												!grid[r]?.[c] && 'hover:bg-flipper-dark-orange/30',
 												// Current step indicator
-												currentStep === c && !grid[r]?.[c] &&
+												currentStep === c &&
+													!grid[r]?.[c] &&
 													'bg-flipper-orange/25 border-flipper-orange/50',
-												currentStep === c && grid[r]?.[c] &&
+												currentStep === c &&
+													grid[r]?.[c] &&
 													'shadow-[0_0_10px_rgba(255,130,0,0.8)]'
 											)}
 											style={{
